@@ -25,6 +25,7 @@ import org.jetbrains.annotations.NonNls;
 import org.jetbrains.annotations.NotNull;
 import org.apache.grails.intellij.plugin.GrailsBundle;
 import org.apache.grails.intellij.plugin.GroovyMvcIcons;
+import org.apache.grails.intellij.plugin.structure.Grails10Projects;
 import org.apache.grails.intellij.plugin.structure.GrailsApplication;
 import org.apache.grails.intellij.plugin.util.version.Version;
 
@@ -65,12 +66,18 @@ public final class GrailsRunConfigurationType implements ConfigurationType {
 
   /**
    * Whether Grails run configurations (run-app and other Grails commands) are offered for the application.
-   * Grails 6+ applications run them through the Grails shell (org.grails:grails-shell for Grails 6,
-   * org.apache.grails:grails-shell-cli for Apache Grails 7+), so they are runnable whenever the Gradle
+   * Grails 6 to 9 applications run them through the Grails shell (org.grails:grails-shell for Grails 6,
+   * org.apache.grails:grails-shell-cli for Apache Grails 7 to 9), so they are runnable whenever the Gradle
    * import resolved that shell.
+   */
+  /**
+   * @return whether a Grails run configuration can run {@code application}: up to Grails 6 always, from Grails 10 on
+   * always too, since {@code run-app} is the Gradle task {@code bootRun} there, which needs no Grails command line, and
+   * in between when the Grails shell can be started
    */
   public static boolean isRunnable(@NotNull GrailsApplication application) {
     return application.getGrailsVersion().isLessThan(Version.GRAILS_6_0)
+           || Grails10Projects.isGrails10OrLater(application)
            || GrailsCommandExecutor.getGrailsExecutor(application) != null;
   }
 
