@@ -29,15 +29,17 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * Reads documents that {@code grails help --json} of Grails 9.0.0-SNAPSHOT wrote in a web application it had just
- * created ({@code grails create-app com.example.shop}):
+ * Reads documents that {@code grails help --json} of the command line built from apache/grails-core#17114 wrote in a
+ * web application it had just created ({@code grails create-app com.example.shop}):
  * <ul>
  *   <li>{@code web-app.json} after {@code ./gradlew grailsCommandCatalog} had listed the commands of the application
  *       and its plugins, as recorded;</li>
  *   <li>{@code web-app-commands-not-listed.json} before, with the options, parameters and relations of each command
  *       left out to keep the file small.</li>
  * </ul>
- * The path of the project in both is {@code /home/me/shop}.
+ * The path of the project in both is {@code /home/me/shop}. The version of Grails in the coordinates of the tools,
+ * {@code 9.0.0-SNAPSHOT} when the documents were recorded, before that command line moved to Grails 10, is replaced by
+ * {@code 10.0.0-SNAPSHOT}.
  */
 public class Grails10HelpDocumentTest extends TestCase {
 
@@ -114,8 +116,8 @@ public class Grails10HelpDocumentTest extends TestCase {
   }
 
   /**
-   * A document of a later format is one of the command line of Grails 9 all the same; anything else that is not of
-   * format 1 is no document of it, as the output of an earlier build of Grails 9 is not.
+   * A document of a later format is one of the command line of Grails 10 all the same; anything else that is not of
+   * format 1 is no document of it, as the output of a build of Grails 10 from before its command line is not.
    */
   public void testALaterFormatIsToldFromNoDocument() {
     for (String json : List.of("{\"format\": 2, \"commands\": []}", "{\"format\": 12345678901}")) {
@@ -139,7 +141,7 @@ public class Grails10HelpDocumentTest extends TestCase {
         fail(json + " is no document of the command line: " + e);
       }
       catch (IOException expected) {
-        // not of the command line of Grails 9
+        // not of the command line of Grails 10
       }
     }
   }

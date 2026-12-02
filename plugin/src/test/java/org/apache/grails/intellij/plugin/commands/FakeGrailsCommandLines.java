@@ -73,7 +73,7 @@ public final class FakeGrailsCommandLines {
   }
 
   /**
-   * @return a stand-in for the jar of a build of Grails 9 from before its command line: with {@code GRAILS_PREFERRED_SHELL=forge}
+   * @return a stand-in for the jar of a build of Grails 10 from before its command line: with {@code GRAILS_PREFERRED_SHELL=forge}
    * it refuses the options of the command line at once, with exit code 2, as the Grails Forge CLI of that jar does;
    * without it, it takes two minutes and ends with exit code 1, as the Grails shell there does
    */

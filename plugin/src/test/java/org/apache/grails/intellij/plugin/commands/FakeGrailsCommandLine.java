@@ -35,7 +35,7 @@ import java.util.Properties;
  *   <li>{@code record}: a file it adds one line to whenever it is started, with its arguments and the value of
  *       {@code GRAILS_PREFERRED_SHELL};</li>
  *   <li>{@code forgeExitCode}: when {@code GRAILS_PREFERRED_SHELL} is {@code forge}, the exit code it ends with at once,
- *       after the line the Grails Forge CLI of a build of Grails 9 from before its command line writes;</li>
+ *       after the line the Grails Forge CLI of a build of Grails 10 from before its command line writes;</li>
  *   <li>{@code sleepMillis}: how long it takes before it answers;</li>
  *   <li>{@code stdout}: the entry of the jar it writes on the standard output;</li>
  *   <li>{@code stderr}: a line it writes on the standard error;</li>

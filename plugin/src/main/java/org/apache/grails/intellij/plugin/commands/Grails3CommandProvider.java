@@ -29,9 +29,10 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * The commands of the Grails shell, for a project of Grails 3 to 8. A project of Grails 9 has no shell, and its
- * commands are those its command line lists ({@link Grails10CommandProvider}); only a build of Grails 9 from before that
- * command line, or one for which the shell is chosen, runs its commands in the shell ({@link Grails10CommandLines}).
+ * The commands of the Grails shell, for a project of Grails 3 to 9. A project of Grails 10 has no shell, and its
+ * commands are those its command line lists ({@link Grails10CommandProvider}); only a build of Grails 10 from before
+ * that command line, or one for which the shell is chosen, runs its commands in the shell
+ * ({@link Grails10CommandLines}).
  */
 final class Grails3CommandProvider implements GrailsCommandProvider {
   private static final List<String> GRAILS3_COMMANDS = List.of(

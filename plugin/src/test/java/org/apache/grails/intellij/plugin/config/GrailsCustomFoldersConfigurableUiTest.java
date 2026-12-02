@@ -478,7 +478,7 @@ public class GrailsCustomFoldersConfigurableUiTest extends GrailsTestCase {
   }
 
   /**
-   * The page also chooses the command line of this project's applications of Grails 9 and later: it opens on the stored
+   * The page also chooses the command line of this project's applications of Grails 10 and later: it opens on the stored
    * choice, an edit makes it modified, and Apply stores it.
    */
   public void testTheCommandLineOfGrails10IsChosenOnThePage() throws ConfigurationException {

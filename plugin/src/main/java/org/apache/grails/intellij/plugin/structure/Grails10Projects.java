@@ -26,21 +26,22 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Tells the projects of Grails 9 and later from those of earlier versions.
+ * Tells the projects of Grails 10 and later from those of earlier versions.
  * <p>
- * A project of Grails 9 has no Grails shell: its commands run in the one command line of Grails 9
+ * A project of Grails 10 has no Grails shell: its commands run in the one command line of Grails 10
  * ({@link GrailsCommandLine}), and its build commands are Gradle tasks. What decides it is the version the
  * project is on, {@code grailsVersion} in {@code gradle.properties}, which the Gradle import records; that
- * is also how the command line of Grails 9 decides whether it works with a project.
+ * is also how the command line of Grails 10 decides whether it works with a project. A project of Grails 9
+ * keeps the Grails shell, as one of Grails 7 or 8 does.
  * <p>
- * A project that Grails 9 generated also has a record, {@code .grails/project.yml}
+ * A project that Grails 10 generated also has a record, {@code .grails/project.yml}
  * (see {@link #hasProjectRecord(VirtualFile)}). The record marks the root of a Grails project, as
- * {@code grails-app} does, but does not make it a project of Grails 9: {@code grails project migrate} writes
- * it for an application that is still on Grails 7 or 8.
+ * {@code grails-app} does, but does not make it a project of Grails 10: {@code grails project migrate} writes
+ * it for an application that is still on Grails 7, 8 or 9.
  */
 public final class Grails10Projects {
 
-  /** The directory of the record of a project that Grails 9 generated. */
+  /** The directory of the record of a project that Grails 10 generated. */
   public static final String RECORD_DIRECTORY = ".grails";
 
   /** The file of that record that names the type, package and features of the project. */
@@ -50,7 +51,7 @@ public final class Grails10Projects {
   }
 
   /**
-   * @return whether the application is on Grails 9 or later, by the {@code grailsVersion} of its Gradle model
+   * @return whether the application is on Grails 10 or later, by the {@code grailsVersion} of its Gradle model
    */
   @Contract("null -> false")
   public static boolean isGrails10OrLater(@Nullable GrailsApplication application) {
@@ -59,7 +60,7 @@ public final class Grails10Projects {
   }
 
   /**
-   * @return whether {@code root} has the record that Grails 9 writes for a project, {@code .grails/project.yml}
+   * @return whether {@code root} has the record that Grails 10 writes for a project, {@code .grails/project.yml}
    */
   public static boolean hasProjectRecord(@NotNull VirtualFile root) {
     return findProjectRecord(root) != null;

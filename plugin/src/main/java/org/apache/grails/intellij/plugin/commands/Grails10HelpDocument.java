@@ -32,7 +32,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * What {@code grails help --json} says of the commands of a directory and the tools of its project, for a project of Grails 9 and later.
+ * What {@code grails help --json} says of the commands of a directory and the tools of its project, for a project of Grails 10 and later.
  * <p>
  * The document is described in "Help" of the chapter "The Command Line" of the Grails guide. This reads the members
  * the plugin uses and ignores the others, as the document asks of a reader; a document of another {@code format}
@@ -65,7 +65,7 @@ public final class Grails10HelpDocument {
 
   /**
    * One command of the document: a command of {@code grails} itself, or a tool the application or a plugin adds.
-   * The members of a tool that an earlier build of Grails 9 does not write have the defaults named below.
+   * The members of a tool that an earlier build of Grails 10 does not write have the defaults named below.
    *
    * @param name        what is typed
    * @param aliases     other names of the command, such as {@code war} of {@code assemble}

@@ -47,23 +47,23 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Finds out whether a jar of {@code org.apache.grails:grails-cli} is the command line of Grails 9: whether it answers
+ * Finds out whether a jar of {@code org.apache.grails:grails-cli} is the command line of Grails 10: whether it answers
  * {@code help --json} with a document whose {@code format} the plugin reads.
  * <p>
- * The version of a project does not tell it. Every build of Grails 9 from before its command line (the snapshots and
+ * The version of a project does not tell it. Every build of Grails 10 from before its command line (the snapshots and
  * milestones until then) publishes a {@code grails-cli} jar whose start class hands the command to the Grails shell,
- * which knows no {@code help --json}; and the contract of the command line can still change before Grails 9.0.0. So
+ * which knows no {@code help --json}; and the contract of the command line can still change before Grails 10.0.0. So
  * the jar is asked, once for each jar as it is on disk ({@link Jar}): its path, size and time of modification, so that
  * a jar replaced in place, as a snapshot in a local Maven repository is, is asked again.
  * <p>
  * The jar is started as a tool starts the command line, with {@code --plain-output --non-interactive help --json}, in an
  * empty directory and with the Java runtime of the IDE, which the command line of any version runs on. Its environment
- * has {@code GRAILS_PREFERRED_SHELL=forge}, which the command line of Grails 9 does not read; the start class of the
+ * has {@code GRAILS_PREFERRED_SHELL=forge}, which the command line of Grails 10 does not read; the start class of the
  * earlier builds reads it, and starts the Grails Forge CLI instead of the shell, which refuses the options at once
  * rather than resolve the profiles of the shell and start Gradle, as the shell does for a minute and more.
  * <p>
  * Nothing waits for it on the event dispatch thread: the answer is a future, computed on a pooled thread, and a jar
- * that does not answer within {@link #TIMEOUT_MILLIS} is stopped. The command line of Grails 9 answers in about a
+ * that does not answer within {@link #TIMEOUT_MILLIS} is stopped. The command line of Grails 10 answers in about a
  * second, since {@code help --json} starts nothing but the command line itself.
  */
 @Service(Service.Level.APP)
@@ -74,16 +74,19 @@ public final class Grails10CommandLineProbe {
   /** How long the jar has to answer. */
   public static final int TIMEOUT_MILLIS = 30_000;
 
-  /** The variable the start class of the builds of Grails 9 from before its command line reads, as Grails 7 and 8 do. */
+  /**
+   * The variable the start class of the builds of Grails 10 from before its command line reads, as that of Grails 7, 8
+   * and 9 does.
+   */
   static final String PREFERRED_SHELL = "GRAILS_PREFERRED_SHELL";
 
   /** What a jar is. */
   public enum Kind {
-    /** The command line of Grails 9: it answered {@code help --json} with a document of {@link Grails10HelpDocument#FORMAT}. */
+    /** The command line of Grails 10: it answered {@code help --json} with a document of {@link Grails10HelpDocument#FORMAT}. */
     COMMAND_LINE,
-    /** The command line of Grails 9 too, but its document is of another format, which this version of the plugin does not read. */
+    /** The command line of Grails 10 too, but its document is of another format, which this version of the plugin does not read. */
     OTHER_FORMAT,
-    /** Not the command line of Grails 9: it ended without a document, or with one that is not of the command line. */
+    /** Not the command line of Grails 10: it ended without a document, or with one that is not of the command line. */
     NO_DOCUMENT,
     /** It did not answer within {@link #TIMEOUT_MILLIS}. */
     TIMED_OUT
@@ -97,7 +100,7 @@ public final class Grails10CommandLineProbe {
    */
   public record Result(@NotNull Kind kind, @Nullable Grails10HelpDocument document, @NotNull String detail) {
 
-    /** @return whether the jar is the command line of Grails 9, whether or not its document can be read */
+    /** @return whether the jar is the command line of Grails 10, whether or not its document can be read */
     public boolean isCommandLine() {
       return kind == Kind.COMMAND_LINE || kind == Kind.OTHER_FORMAT;
     }

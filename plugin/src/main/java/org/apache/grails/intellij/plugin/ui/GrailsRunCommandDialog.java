@@ -87,7 +87,7 @@ public class GrailsRunCommandDialog extends DialogWrapper {
     prefetchCommands();
   }
 
-  /** For a Grails 9 project, has its command line list the commands before they are completed. */
+  /** For a Grails 10 project, has its command line list the commands before they are completed. */
   private void prefetchCommands() {
     GrailsApplication application = getSelectedApplicationNullable();
     if (application != null) {

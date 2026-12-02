@@ -55,20 +55,20 @@ import java.util.jar.Manifest;
 import static org.apache.grails.intellij.plugin.runner.util.GrailsExecutionUtils.addCommonJvmOptions;
 
 /**
- * Runs the commands of a project of Grails 9 and later in the command line of Grails 9.
+ * Runs the commands of a project of Grails 10 and later in the command line of Grails 10.
  * <p>
- * Grails 9 has no Grails shell. A command is run by the one command line of the project's version,
+ * Grails 10 has no Grails shell. A command is run by the one command line of the project's version,
  * {@code org.apache.grails:grails-cli}, which the Gradle import resolves, with
  * {@code --plain-output --non-interactive}, of those two the ones the command line lists as its options: the console
- * of the IDE is no terminal, and nothing there answers a question. A build of Grails 9 from before that command line
+ * of the IDE is no terminal, and nothing there answers a question. A build of Grails 10 from before that command line
  * has the shell, and its commands run there ({@link Grails10CommandLines}). The class started is the one the
  * {@code Main-Class} attribute of the jar's manifest names, as the Grails wrapper starts it ({@link #mainClass(List)}).
  * The commands that build the project start its Gradle wrapper from there, as they do on a command line (upgrade notes
- * 37, 43 and 51 of the Grails guide).
+ * 9, 15 and 23 of the Grails 10 upgrade guide).
  * An environment or system properties typed in front of a command, as the Grails shell took them, are given to the
  * command line where the command takes them ({@link #programArguments}).
  * <p>
- * {@code run-app} of a Grails run configuration is the exception, for every project of Grails 9 and later whatever
+ * {@code run-app} of a Grails run configuration is the exception, for every project of Grails 10 and later whatever
  * runs its commands: it runs the Gradle task {@code bootRun} through the Gradle support of the IDE
  * ({@link Grails10RunApp}), which debugs and stops the application the way it does every Gradle task.
  */
@@ -93,7 +93,8 @@ public final class Grails10CommandExecutor extends GrailsCommandLineExecutor {
   private static final Map<String, String> ENVIRONMENTS = Map.of("dev", "development", "prod", "production", "test", "test");
 
   /**
-   * For a project of Grails 9 and later whose commands run in the command line of Grails 9 ({@link Grails10CommandLines}):
+   * For a project of Grails 10 and later whose commands run in the command line of Grails 10
+   * ({@link Grails10CommandLines}):
    * one whose jar answers as that command line does, or for which it is chosen, or which has no Grails shell to fall back to.
    */
   @Override
@@ -143,8 +144,8 @@ public final class Grails10CommandExecutor extends GrailsCommandLineExecutor {
 
   /**
    * The class that starts the command line on {@code classPath}: the {@code Main-Class} of the manifest of the first
-   * jar that names one, which is where Grails names its start class for a tool to read (upgrade note 37 of the Grails
-   * guide), or {@link GrailsCommandLine#FALLBACK_MAIN_CLASS} when no jar names one or none can be read.
+   * jar that names one, which is where Grails names its start class for a tool to read (upgrade note 9 of the Grails 10
+   * upgrade guide), or {@link GrailsCommandLine#FALLBACK_MAIN_CLASS} when no jar names one or none can be read.
    */
   public static @NotNull String mainClass(@NotNull List<String> classPath) {
     for (String entry : classPath) {
@@ -168,9 +169,9 @@ public final class Grails10CommandExecutor extends GrailsCommandLineExecutor {
    * The options of the command line itself come first: {@code globalOptions}, those of {@code --plain-output} and
    * {@code --non-interactive} the command line lists as its own ({@link Grails10CommandLines#globalOptions}). A command
    * line of the Grails shell named the environment ({@code prod war}) and system properties ({@code -Dname=value
-   * run-app}) in front of the command. The command line of Grails 9 refuses both there (upgrade note 43), and where it
-   * takes them depends on the command ("The Environment and System Properties" in the chapter "The Command Line" of
-   * the Grails guide), so they are moved there:
+   * run-app}) in front of the command. The command line of Grails 10 refuses both there (upgrade note 15 of the
+   * Grails 10 upgrade guide), and where it takes them depends on the command ("The Environment and System Properties"
+   * in the chapter "The Command Line" of the Grails guide), so they are moved there:
    * <ul>
    *   <li>a command of the command line itself takes them after its name: {@code war -Dgrails.env=production};</li>
    *   <li>a tool of the application or of a plugin takes everything after its name as its own arguments, and would

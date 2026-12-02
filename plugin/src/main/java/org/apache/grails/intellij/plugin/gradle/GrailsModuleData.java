@@ -71,15 +71,15 @@ public final class GrailsModuleData extends AbstractExternalEntityData {
 
   /**
    * @return the class path of the Grails shell of the project's version; empty when the import could not resolve it,
-   * which for a project of Grails 9 and later is the rule, since only the builds of Grails 9 from before its command line
-   * have the shell
+   * which for a project of Grails 10 and later is the rule, since only the builds of Grails 10 from before its command
+   * line have the shell
    */
   public @NotNull List<String> getShellUrls() {
     return shellUrls == null ? Collections.emptyList() : shellUrls;
   }
 
   /**
-   * @return for a project of Grails 9 and later, the jar of its command line, the {@code all} jar of
+   * @return for a project of Grails 10 and later, the jar of its command line, the {@code all} jar of
    * {@code org.apache.grails:grails-cli}; empty for an earlier version, when the import could not resolve it, and for
    * a project imported before the plugin resolved it
    */

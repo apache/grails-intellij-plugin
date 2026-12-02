@@ -146,12 +146,24 @@ public class GrailsRunConfigurationProducerTest extends GrailsTestCase {
   public void testTheTestsOfAGrails10ProjectAreLeftToGradle() {
     PsiFile test = myFixture.addFileToProject("test/unit/package1/T1Tests.groovy", "package package1; class T1Tests extends junit.framework.TestCase {}");
     VirtualFile root = ModuleRootManager.getInstance(getModule()).getContentRoots()[0];
-    GradleGrailsApplications.register(getProject(), root, "9.0.0", List.of("/repo/grails-cli-9.0.0-all.jar"), getTestRootDisposable());
+    GradleGrailsApplications.register(getProject(), root, "10.0.0", List.of("/repo/grails-cli-10.0.0-all.jar"), getTestRootDisposable());
     TestCase.assertTrue(Grails10Projects.isGrails10OrLater(GrailsApplicationManager.findApplication(test)));
 
     // its command line has no test proxy of the IDE: the Gradle test configurations run the tests
     TestCase.assertNull(getGrailsRunConfiguration(test));
     TestCase.assertNull(getGrailsRunConfiguration(test.getContainingDirectory()));
+  }
+
+  public void testTheTestsOfAGrails9ProjectKeepTheGrailsTestConfiguration() {
+    PsiFile test = myFixture.addFileToProject("test/unit/package1/T1Tests.groovy", "package package1; class T1Tests extends junit.framework.TestCase {}");
+    VirtualFile root = ModuleRootManager.getInstance(getModule()).getContentRoots()[0];
+    GradleGrailsApplications.register(getProject(), root, "9.0.1", List.of("/repo/grails-shell-cli-9.0.1.jar"), getTestRootDisposable());
+    TestCase.assertFalse(Grails10Projects.isGrails10OrLater(GrailsApplicationManager.findApplication(test)));
+
+    // its tests run through the Grails shell, as those of Grails 7 and 8 do, with the test-app of Grails 3 and later
+    GrailsRunConfiguration configuration = getGrailsRunConfiguration(test);
+    TestCase.assertNotNull(configuration);
+    TestCase.assertEquals("test-app package1.T1 -unit -echoOut", configuration.getProgramParameters());
   }
 
   public void testJUnitNonTest() {

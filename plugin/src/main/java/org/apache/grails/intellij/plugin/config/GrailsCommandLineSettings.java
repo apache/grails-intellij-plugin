@@ -30,11 +30,11 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Which command line runs the commands of this project's Grails applications of Grails 9 and later, set on the Grails
- * settings page. The applications of earlier versions always run the Grails shell.
+ * Which command line runs the commands of this project's Grails applications of Grails 10 and later, set on the Grails
+ * settings page. The applications of earlier versions, Grails 9 among them, always run the Grails shell.
  * <p>
- * Grails 9 has one command line, {@code org.apache.grails:grails-cli}, and no shell; the builds of Grails 9 from before
- * that command line (snapshots and milestones) still have the shell. By default the plugin asks the jar of
+ * Grails 10 has one command line, {@code org.apache.grails:grails-cli}, and no shell; the builds of Grails 10 from
+ * before that command line (snapshots and milestones) still have the shell. By default the plugin asks the jar of
  * {@code grails-cli} which of the two it is ({@link Choice#AUTOMATIC}); the other two choices are for when that answer
  * is not the one wanted. The setting is kept in the workspace of the project, as the project's own Grails view folders
  * are.
@@ -43,16 +43,16 @@ import org.jetbrains.annotations.Nullable;
 @State(name = "GrailsCommandLine", storages = @Storage(StoragePathMacros.WORKSPACE_FILE))
 public final class GrailsCommandLineSettings implements PersistentStateComponent<GrailsCommandLineSettings.StateHolder> {
 
-  /** The command line of the applications of Grails 9 and later. */
+  /** The command line of the applications of Grails 10 and later. */
   public enum Choice {
     /**
-     * The command line of Grails 9 when its jar answers {@code help --json} as that command line does, otherwise the
+     * The command line of Grails 10 when its jar answers {@code help --json} as that command line does, otherwise the
      * Grails shell of the version, when the Gradle import resolved one.
      */
     AUTOMATIC,
-    /** The command line of Grails 9, whatever its jar answers. */
+    /** The command line of Grails 10, whatever its jar answers. */
     COMMAND_LINE,
-    /** The Grails shell of the version, as for Grails 8. */
+    /** The Grails shell of the version, as for Grails 7, 8 and 9. */
     SHELL
   }
 

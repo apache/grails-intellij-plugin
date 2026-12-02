@@ -49,15 +49,16 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Which command line runs the commands of a project of Grails 9 and later is found out by asking the jar of
+ * Which command line runs the commands of a project of Grails 10 and later is found out by asking the jar of
  * {@code org.apache.grails:grails-cli} that the Gradle import resolved, not from the version alone: every build of
- * Grails 9 from before its command line has a jar of that name whose start class hands the command to the Grails shell.
+ * Grails 10 from before its command line has a jar of that name whose start class hands the command to the Grails shell.
+ * A project of Grails 9 or earlier runs the Grails shell, and no jar is asked for it.
  * The jars here are real ones, started as the plugin starts the command line ({@link FakeGrailsCommandLines}); the listing
  * of the commands of a project is replaced by a recorded document, which the tests of {@link Grails10CommandCatalog} cover.
  */
 public class Grails10CommandLinesTest extends GrailsTestCase {
 
-  private static final String SHELL_JAR = "/repo/org/apache/grails/grails-shell-cli/9.0.0-SNAPSHOT/grails-shell-cli-9.0.0-SNAPSHOT.jar";
+  private static final String SHELL_JAR = "/repo/org/apache/grails/grails-shell-cli/10.0.0-SNAPSHOT/grails-shell-cli-10.0.0-SNAPSHOT.jar";
 
   private Path myDirectory;
   private FakeGrailsCommandLines myJars;
@@ -105,7 +106,7 @@ public class Grails10CommandLinesTest extends GrailsTestCase {
   }
 
   private Grails3Application application(Path commandLine, List<String> shell) {
-    return application("shop", "9.0.0-SNAPSHOT", commandLine, shell);
+    return application("shop", "10.0.0-SNAPSHOT", commandLine, shell);
   }
 
   private Grails10CommandLines commandLines() {
@@ -141,7 +142,7 @@ public class Grails10CommandLinesTest extends GrailsTestCase {
   }
 
   public void testAJarThatAnswersTheFormatThePluginReadsIsTheCommandLine() throws Exception {
-    Path jar = myJars.answering("grails-cli-9.0.0-SNAPSHOT-all.jar", FakeGrailsCommandLines.FORMAT_1);
+    Path jar = myJars.answering("grails-cli-10.0.0-SNAPSHOT-all.jar", FakeGrailsCommandLines.FORMAT_1);
     Grails3Application grails10 = application(jar, List.of(SHELL_JAR));
 
     Grails10CommandLineProbe.Result result = capability(grails10);
@@ -158,13 +159,13 @@ public class Grails10CommandLinesTest extends GrailsTestCase {
   }
 
   public void testAJarThatAnswersAnotherFormatStaysTheCommandLineWithoutCompletion() throws Exception {
-    Path jar = myJars.answering("grails-cli-9.1.0-all.jar", FakeGrailsCommandLines.FORMAT_2);
-    Grails3Application grails10 = application("shop", "9.1.0", jar, List.of(SHELL_JAR));
+    Path jar = myJars.answering("grails-cli-10.1.0-all.jar", FakeGrailsCommandLines.FORMAT_2);
+    Grails3Application grails10 = application("shop", "10.1.0", jar, List.of(SHELL_JAR));
 
     Grails10CommandLineProbe.Result result = capability(grails10);
 
     assertEquals(Grails10CommandLineProbe.Kind.OTHER_FORMAT, result.kind());
-    assertTrue("it is the command line of Grails 9, of a later contract",
+    assertTrue("it is the command line of Grails 10, of a later contract",
                GrailsCommandExecutor.getGrailsExecutor(grails10) instanceof Grails10CommandExecutor);
     List<String> variants = completion(grails10);
     assertFalse(variants.toString(), variants.contains("create-controller"));
@@ -182,7 +183,7 @@ public class Grails10CommandLinesTest extends GrailsTestCase {
    * environment is read from the commands the command line lists in the project.
    */
   public void testTheEnvironmentInFrontOfACommandIsGivenWhereTheCommandOfTheProjectTakesIt() throws Exception {
-    Path jar = myJars.answering("grails-cli-9.0.0-SNAPSHOT-all.jar", FakeGrailsCommandLines.FORMAT_1);
+    Path jar = myJars.answering("grails-cli-10.0.0-SNAPSHOT-all.jar", FakeGrailsCommandLines.FORMAT_1);
     Grails3Application grails10 = application(jar, List.of());
     assertEquals(Grails10CommandLineProbe.Kind.COMMAND_LINE, capability(grails10).kind());
 
@@ -198,8 +199,8 @@ public class Grails10CommandLinesTest extends GrailsTestCase {
 
   /** A command line that does not list its commands is not given an environment where it might not be read. */
   public void testTheEnvironmentInFrontOfACommandIsRefusedWhenTheCommandsCannotBeListed() throws Exception {
-    Path jar = myJars.answering("grails-cli-9.1.0-all.jar", FakeGrailsCommandLines.FORMAT_2);
-    Grails3Application grails10 = application("shop", "9.1.0", jar, List.of());
+    Path jar = myJars.answering("grails-cli-10.1.0-all.jar", FakeGrailsCommandLines.FORMAT_2);
+    Grails3Application grails10 = application("shop", "10.1.0", jar, List.of());
     assertEquals(Grails10CommandLineProbe.Kind.OTHER_FORMAT, capability(grails10).kind());
 
     String refusal = inBackground(() -> {
@@ -219,7 +220,7 @@ public class Grails10CommandLinesTest extends GrailsTestCase {
   }
 
   public void testAJarFromBeforeTheCommandLineGivesWayToTheShell() throws Exception {
-    Path jar = myJars.beforeTheCommandLine("grails-cli-9.0.0-20261123.015441-38-all.jar");
+    Path jar = myJars.beforeTheCommandLine("grails-cli-10.0.0-20261202.223506-12-all.jar");
     Grails3Application grails10 = application(jar, List.of(SHELL_JAR));
 
     long started = System.nanoTime();
@@ -232,17 +233,17 @@ public class Grails10CommandLinesTest extends GrailsTestCase {
     assertInstanceOf(GrailsCommandExecutor.getGrailsExecutor(grails10), Grails3GradleCommandExecutor.class);
     assertFalse(new Grails10CommandExecutor().isApplicable(grails10));
     List<String> variants = completion(grails10);
-    assertTrue("the commands of the shell, as for Grails 8: " + variants, variants.containsAll(List.of("open", "create-controller")));
+    assertTrue("the commands of the shell, as for Grails 7, 8 and 9: " + variants, variants.containsAll(List.of("open", "create-controller")));
     assertEquals(0, myListings.get());
     assertEquals(1, myNotices.size());
     assertEquals(NotificationType.INFORMATION, myNotices.get(0).getType());
-    assertTrue(myNotices.get(0).getContent(), myNotices.get(0).getContent().contains("org.apache.grails:grails-shell-cli:9.0.0-SNAPSHOT"));
+    assertTrue(myNotices.get(0).getContent(), myNotices.get(0).getContent().contains("org.apache.grails:grails-shell-cli:10.0.0-SNAPSHOT"));
   }
 
   public void testAJarThatDoesNotAnswerInTimeGivesWayToTheShell() throws Exception {
     Grails10CommandLineProbe.getInstance().setTimeout(2_000, getTestRootDisposable());
-    Path jar = myJars.hanging("grails-cli-9.0.0-M1-all.jar");
-    Grails3Application grails10 = application("shop", "9.0.0-M1", jar, List.of(SHELL_JAR));
+    Path jar = myJars.hanging("grails-cli-10.0.0-M1-all.jar");
+    Grails3Application grails10 = application("shop", "10.0.0-M1", jar, List.of(SHELL_JAR));
 
     Grails10CommandLineProbe.Result result = capability(grails10);
 
@@ -253,7 +254,7 @@ public class Grails10CommandLinesTest extends GrailsTestCase {
   }
 
   public void testWithoutAShellAJarThatIsNotTheCommandLineStaysWithoutCompletion() throws Exception {
-    Path jar = myJars.beforeTheCommandLine("grails-cli-9.0.0-SNAPSHOT-all.jar");
+    Path jar = myJars.beforeTheCommandLine("grails-cli-10.0.0-SNAPSHOT-all.jar");
     Grails3Application grails10 = application(jar, List.of());
 
     assertEquals(Grails10CommandLineProbe.Kind.NO_DOCUMENT, capability(grails10).kind());
@@ -268,9 +269,9 @@ public class Grails10CommandLinesTest extends GrailsTestCase {
   }
 
   public void testOneNoticeForEachJar() throws Exception {
-    Path jar = myJars.beforeTheCommandLine("grails-cli-9.0.0-SNAPSHOT-all.jar");
-    Grails3Application shop = application("shop", "9.0.0-SNAPSHOT", jar, List.of(SHELL_JAR));
-    Grails3Application store = application("store", "9.0.0-SNAPSHOT", jar, List.of(SHELL_JAR));
+    Path jar = myJars.beforeTheCommandLine("grails-cli-10.0.0-SNAPSHOT-all.jar");
+    Grails3Application shop = application("shop", "10.0.0-SNAPSHOT", jar, List.of(SHELL_JAR));
+    Grails3Application store = application("store", "10.0.0-SNAPSHOT", jar, List.of(SHELL_JAR));
     capability(shop);
 
     for (int i = 0; i < 3; i++) {
@@ -285,30 +286,30 @@ public class Grails10CommandLinesTest extends GrailsTestCase {
     assertEquals("not a notice for every keystroke, command or application", 1, myNotices.size());
     assertEquals("the jar is asked once", 1, FakeGrailsCommandLines.starts(jar).size());
 
-    Path other = myJars.beforeTheCommandLine("grails-cli-9.0.0-20261124.010000-39-all.jar");
-    capability(application("market", "9.0.0-SNAPSHOT", other, List.of(SHELL_JAR)));
+    Path other = myJars.beforeTheCommandLine("grails-cli-10.0.0-20261203.010000-13-all.jar");
+    capability(application("market", "10.0.0-SNAPSHOT", other, List.of(SHELL_JAR)));
     assertEquals("another jar has a notice of its own", 2, myNotices.size());
   }
 
   public void testAJarIsAskedOnceUntilItChanges() throws Exception {
-    Path jar = myJars.answering("grails-cli-9.0.0-SNAPSHOT-all.jar", FakeGrailsCommandLines.FORMAT_1);
-    capability(application("shop", "9.0.0-SNAPSHOT", jar, List.of()));
-    capability(application("store", "9.0.0-SNAPSHOT", jar, List.of()));
+    Path jar = myJars.answering("grails-cli-10.0.0-SNAPSHOT-all.jar", FakeGrailsCommandLines.FORMAT_1);
+    capability(application("shop", "10.0.0-SNAPSHOT", jar, List.of()));
+    capability(application("store", "10.0.0-SNAPSHOT", jar, List.of()));
     assertEquals(1, FakeGrailsCommandLines.starts(jar).size());
 
     // a snapshot replaced in place, as in a local Maven repository
-    myJars.answering("grails-cli-9.0.0-SNAPSHOT-all.jar", FakeGrailsCommandLines.FORMAT_1 + "\n");
-    capability(application("market", "9.0.0-SNAPSHOT", jar, List.of()));
+    myJars.answering("grails-cli-10.0.0-SNAPSHOT-all.jar", FakeGrailsCommandLines.FORMAT_1 + "\n");
+    capability(application("market", "10.0.0-SNAPSHOT", jar, List.of()));
     assertEquals(2, FakeGrailsCommandLines.starts(jar).size());
   }
 
   public void testTheEventDispatchThreadDoesNotWaitForTheJar() throws Exception {
-    Path jar = myJars.answeringAfter("grails-cli-9.0.0-SNAPSHOT-all.jar", "Usage: grails [OPTIONS]", 3_000);
+    Path jar = myJars.answeringAfter("grails-cli-10.0.0-SNAPSHOT-all.jar", "Usage: grails [OPTIONS]", 3_000);
     Grails3Application grails10 = application(jar, List.of(SHELL_JAR));
 
     assertTrue(ApplicationManager.getApplication().isDispatchThread());
     long started = System.nanoTime();
-    assertTrue("while the jar is asked, the command line of a release of Grails 9 is taken",
+    assertTrue("while the jar is asked, the command line of a release of Grails 10 is taken",
                GrailsCommandExecutor.getGrailsExecutor(grails10) instanceof Grails10CommandExecutor);
     assertTrue(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started) < 2_000);
 
@@ -317,11 +318,11 @@ public class Grails10CommandLinesTest extends GrailsTestCase {
   }
 
   public void testTheGlobalOptionsAreThoseTheDocumentLists() throws Exception {
-    Grails3Application both = application("shop", "9.0.0", myJars.answering("both.jar", FakeGrailsCommandLines.FORMAT_1), List.of());
-    Grails3Application plainOnly = application("store", "9.0.0", myJars.answering("plain-only.jar", """
+    Grails3Application both = application("shop", "10.0.0", myJars.answering("both.jar", FakeGrailsCommandLines.FORMAT_1), List.of());
+    Grails3Application plainOnly = application("store", "10.0.0", myJars.answering("plain-only.jar", """
       {"format":1,"complete":true,"diagnostics":[],"projectDirectory":null,"options":[{"names":["--plain-output"]}],"commands":[]}
       """), List.of());
-    Grails3Application unlisted = application("market", "9.0.0", myJars.answering("no-options.jar", """
+    Grails3Application unlisted = application("market", "10.0.0", myJars.answering("no-options.jar", """
       {"format":1,"complete":true,"diagnostics":[],"projectDirectory":null,"commands":[]}
       """), List.of());
 
@@ -340,7 +341,7 @@ public class Grails10CommandLinesTest extends GrailsTestCase {
 
   public void testTheShellCanBeChosen() throws Exception {
     choose(GrailsCommandLineSettings.Choice.SHELL);
-    Path jar = myJars.answering("grails-cli-9.0.0-SNAPSHOT-all.jar", FakeGrailsCommandLines.FORMAT_1);
+    Path jar = myJars.answering("grails-cli-10.0.0-SNAPSHOT-all.jar", FakeGrailsCommandLines.FORMAT_1);
     Grails3Application grails10 = application(jar, List.of(SHELL_JAR));
 
     assertNull("the jar is not asked", capability(grails10));
@@ -356,7 +357,7 @@ public class Grails10CommandLinesTest extends GrailsTestCase {
 
   public void testTheCommandLineCanBeChosen() throws Exception {
     choose(GrailsCommandLineSettings.Choice.COMMAND_LINE);
-    Path jar = myJars.beforeTheCommandLine("grails-cli-9.0.0-SNAPSHOT-all.jar");
+    Path jar = myJars.beforeTheCommandLine("grails-cli-10.0.0-SNAPSHOT-all.jar");
     Grails3Application grails10 = application(jar, List.of(SHELL_JAR));
 
     assertEquals(Grails10CommandLineProbe.Kind.NO_DOCUMENT, capability(grails10).kind());
@@ -368,20 +369,34 @@ public class Grails10CommandLinesTest extends GrailsTestCase {
     assertTrue(myNotices.get(0).getContent(), myNotices.get(0).getContent().contains("chosen for this project"));
   }
 
-  public void testTheChoiceIsForProjectsOfGrails10AndLaterOnly() {
+  /**
+   * A project of Grails 9 runs the Grails shell as one of Grails 8 does, whatever is chosen, and the jar of
+   * {@code grails-cli} is not asked even when there is one that answers as the command line of Grails 10 does.
+   */
+  public void testTheChoiceIsForProjectsOfGrails10AndLaterOnly() throws Exception {
     Grails3Application grails8 = GradleGrailsApplications.application(
       getProject(), myFixture.addFileToProject("old/gradle.properties", "grailsVersion=8.1.2").getVirtualFile().getParent(),
       "8.1.2", List.of("/repo/org/apache/grails/grails-shell-cli/8.1.2/grails-shell-cli-8.1.2.jar"));
+    Path jar = myJars.answering("grails-cli-9.0.1-all.jar", FakeGrailsCommandLines.FORMAT_1);
+    Grails3Application grails9 =
+      application("nine", "9.0.1", jar, List.of("/repo/org/apache/grails/grails-shell-cli/9.0.1/grails-shell-cli-9.0.1.jar"));
 
     for (GrailsCommandLineSettings.Choice choice : GrailsCommandLineSettings.Choice.values()) {
       choose(choice);
       assertTrue(choice.name(), GrailsCommandExecutor.getGrailsExecutor(grails8) instanceof Grails3GradleCommandExecutor);
+      assertTrue(choice.name(), GrailsCommandExecutor.getGrailsExecutor(grails9) instanceof Grails3GradleCommandExecutor);
+      assertFalse(choice.name(), new Grails10CommandExecutor().isApplicable(grails9));
+      assertNull("the jar of a project of Grails 9 is not asked", capability(grails9));
+      assertTrue(choice.name(), completion(grails9).containsAll(List.of("open", "create-controller")));
     }
+    assertEquals(List.of(), FakeGrailsCommandLines.starts(jar));
+    assertEquals(0, myListings.get());
+    assertEquals(List.of(), myNotices);
   }
 
   public void testRunAppRunsWithGradleWhateverRunsTheCommands() throws Exception {
     choose(GrailsCommandLineSettings.Choice.SHELL);
-    Grails3Application withoutShell = application(myJars.answering("grails-cli-9.0.0-all.jar", FakeGrailsCommandLines.FORMAT_1), List.of());
+    Grails3Application withoutShell = application(myJars.answering("grails-cli-10.0.0-all.jar", FakeGrailsCommandLines.FORMAT_1), List.of());
 
     assertNull("no shell to run the commands in", GrailsCommandExecutor.getGrailsExecutor(withoutShell));
     assertTrue("bootRun needs neither", GrailsRunConfigurationType.isRunnable(withoutShell));

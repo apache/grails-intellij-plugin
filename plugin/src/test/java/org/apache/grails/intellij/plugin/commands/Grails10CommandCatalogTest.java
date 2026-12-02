@@ -52,10 +52,10 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * The commands of a project of Grails 9 are those {@code grails help --json} lists in it. The document is asked for
+ * The commands of a project of Grails 10 are those {@code grails help --json} lists in it. The document is asked for
  * once and kept until it can be out of date, and the event dispatch thread never waits for it. The listing is replaced
  * by a {@link Grails10CommandCatalog.Loader} that answers a recorded document and counts how often it is asked; the jar of
- * the command line is a real one that answers as the command line of Grails 9 does ({@link FakeGrailsCommandLines}), since
+ * the command line is a real one that answers as the command line of Grails 10 does ({@link FakeGrailsCommandLines}), since
  * only such a jar is asked for the commands of a project ({@link Grails10CommandLinesTest}). The project is a real
  * directory, since what makes a document out of date is its files.
  */
@@ -109,7 +109,7 @@ public class Grails10CommandCatalogTest extends GrailsTestCase {
     return Grails10CommandCatalog.getInstance(getProject());
   }
 
-  /** An application of {@code grailsVersion}; from Grails 9 on, with a jar of the command line that answers as it does. */
+  /** An application of {@code grailsVersion}; from Grails 10 on, with a jar of the command line that answers as it does. */
   private Grails3Application application(String grailsVersion) throws IOException {
     Path jar = myJarDirectory.resolve("grails-cli-" + grailsVersion + "-all.jar");
     if (GrailsCommandLine.isUsedBy(grailsVersion) && !Files.exists(jar)) {
@@ -136,27 +136,30 @@ public class Grails10CommandCatalogTest extends GrailsTestCase {
   }
 
   public void testCompletionOffersTheCommandsTheCommandLineLists() throws Exception {
-    Grails3Application grails10 = application("9.0.0");
+    Grails3Application grails10 = application("10.0.0");
 
     List<String> variants = inBackground(() -> ContainerUtil.map(
       GrailsCommandCompletionUtil.collectVariants(grails10, "", 0, ""), LookupElement::getLookupString));
 
     assertTrue(variants.toString(), variants.containsAll(List.of("create-controller", "run-app", "war", "generate-all", "url-mappings-report")));
-    assertFalse("a command of the Grails shell that Grails 9 does not have: " + variants, variants.contains("open"));
+    assertFalse("a command of the Grails shell that Grails 10 does not have: " + variants, variants.contains("open"));
   }
 
-  public void testAProjectOfGrails8KeepsTheCommandsOfTheShell() throws IOException {
-    Grails3Application grails8 = application("8.1.2");
+  public void testProjectsOfGrails8And9KeepTheCommandsOfTheShell() throws IOException {
+    for (String version : List.of("8.1.2", "9.0.1")) {
+      Grails3Application application = application(version);
 
-    List<String> variants = ContainerUtil.map(GrailsCommandCompletionUtil.collectVariants(grails8, "", 0, ""), LookupElement::getLookupString);
+      List<String> variants =
+        ContainerUtil.map(GrailsCommandCompletionUtil.collectVariants(application, "", 0, ""), LookupElement::getLookupString);
 
-    assertTrue(variants.toString(), variants.containsAll(List.of("open", "create-controller", "run-app")));
-    assertSame(Grails10HelpDocument.EMPTY, catalog().getDocument(grails8));
-    assertEquals("the command line of Grails 9 is not asked about a project of Grails 8", 0, myListings.get());
+      assertTrue(version + ": " + variants, variants.containsAll(List.of("open", "create-controller", "run-app")));
+      assertSame(version, Grails10HelpDocument.EMPTY, catalog().getDocument(application));
+    }
+    assertEquals("the command line of Grails 10 is not asked about a project of Grails 8 or 9", 0, myListings.get());
   }
 
   public void testTheCommandLineIsAskedOnceWhileNothingChanges() throws Exception {
-    Grails3Application grails10 = application("9.0.0");
+    Grails3Application grails10 = application("10.0.0");
 
     for (int i = 0; i < 3; i++) {
       assertTrue(document(grails10).getCommandNames().contains("create-controller"));
@@ -165,7 +168,7 @@ public class Grails10CommandCatalogTest extends GrailsTestCase {
   }
 
   public void testItIsAskedAgainWhenTheFilesTheAnswerDependsOnChange() throws Exception {
-    Grails3Application grails10 = application("9.0.0");
+    Grails3Application grails10 = application("10.0.0");
     document(grails10);
 
     touch(".grails/cache/command-catalog.json", "{}");
@@ -185,13 +188,13 @@ public class Grails10CommandCatalogTest extends GrailsTestCase {
   }
 
   public void testItIsAskedAgainForAnotherCommandLine() throws Exception {
-    document(application("9.0.0"));
-    document(application("9.0.1"));
+    document(application("10.0.0"));
+    document(application("10.0.1"));
     assertEquals("after the Gradle import resolved the command line of another version", 2, myListings.get());
   }
 
   public void testItIsAskedAgainAfterTheProjectIsReloaded() throws Exception {
-    Grails3Application grails10 = application("9.0.0");
+    Grails3Application grails10 = application("10.0.0");
     document(grails10);
 
     getProject().getMessageBus().syncPublisher(ProjectDataImportListener.TOPIC).onImportFinished(myRoot.getPath());
@@ -207,7 +210,7 @@ public class Grails10CommandCatalogTest extends GrailsTestCase {
     myCommandLine = application -> {
       throw new ExecutionException("grails help --json ended with exit code 1");
     };
-    Grails3Application grails10 = application("9.0.0");
+    Grails3Application grails10 = application("10.0.0");
 
     assertSame(Grails10HelpDocument.EMPTY, document(grails10));
     assertSame(Grails10HelpDocument.EMPTY, document(grails10));
@@ -222,7 +225,7 @@ public class Grails10CommandCatalogTest extends GrailsTestCase {
 
   public void testADocumentOfAnotherFormatInTheProjectIsNotRead() throws Exception {
     myCommandLine = application -> FakeGrailsCommandLines.FORMAT_2;
-    Grails3Application grails10 = application("9.0.0");
+    Grails3Application grails10 = application("10.0.0");
 
     assertSame(Grails10HelpDocument.EMPTY, document(grails10));
     assertEquals(1, myNotices.size());
@@ -230,7 +233,7 @@ public class Grails10CommandCatalogTest extends GrailsTestCase {
   }
 
   public void testAnotherChoiceOfTheCommandLineAsksAgain() throws Exception {
-    Grails3Application grails10 = application("9.0.0");
+    Grails3Application grails10 = application("10.0.0");
     document(grails10);
 
     GrailsCommandLineSettings settings = GrailsCommandLineSettings.getInstance(getProject());
@@ -246,7 +249,7 @@ public class Grails10CommandCatalogTest extends GrailsTestCase {
   }
 
   public void testTheEventDispatchThreadDoesNotWait() throws Exception {
-    Grails3Application grails10 = application("9.0.0");
+    Grails3Application grails10 = application("10.0.0");
     Grails10HelpDocument first = document(grails10);
 
     CountDownLatch release = new CountDownLatch(1);
@@ -273,13 +276,14 @@ public class Grails10CommandCatalogTest extends GrailsTestCase {
   }
 
   public void testPrefetchAsksInTheBackground() throws Exception {
-    Grails3Application grails10 = application("9.0.0");
+    Grails3Application grails10 = application("10.0.0");
 
     catalog().prefetch(grails10);
     document(grails10);
     assertEquals(1, myListings.get());
 
     catalog().prefetch(application("8.1.2"));
+    catalog().prefetch(application("9.0.1"));
     assertEquals(1, myListings.get());
   }
 }

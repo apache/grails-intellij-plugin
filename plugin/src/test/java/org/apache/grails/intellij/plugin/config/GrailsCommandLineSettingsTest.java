@@ -26,7 +26,7 @@ import org.jdom.Element;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * The choice of the command line of the projects of Grails 9 and later is kept with the project, and starts out
+ * The choice of the command line of the projects of Grails 10 and later is kept with the project, and starts out
  * automatic.
  */
 public class GrailsCommandLineSettingsTest extends GrailsTestCase {
@@ -64,7 +64,7 @@ public class GrailsCommandLineSettingsTest extends GrailsTestCase {
 
   public void testAChoiceThisVersionDoesNotKnowIsAutomatic() {
     GrailsCommandLineSettings.StateHolder state = new GrailsCommandLineSettings.StateHolder();
-    for (String stored : new String[]{"GRAILS_10_COMMAND_LINE", "", null}) {
+    for (String stored : new String[]{"GRAILS_11_COMMAND_LINE", "", null}) {
       settings().setChoice(GrailsCommandLineSettings.Choice.COMMAND_LINE);
       state.choice = stored;
       settings().loadState(state);

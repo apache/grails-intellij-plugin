@@ -51,9 +51,10 @@ import static org.apache.grails.intellij.plugin.runner.util.GrailsExecutionUtils
 public final class Grails3InstallationCommandExecutor extends GrailsCommandLineExecutor implements GrailsInstallationExecutor {
 
   /**
-   * Not for a project of Grails 9, whose distribution has no Grails shell to start: {@link Grails10CommandExecutor}
-   * runs its commands with the command line the Gradle import resolves. Only a build of Grails 9 from before that
-   * command line, whose commands run in the shell ({@link Grails10CommandLines}), can run them in the one of a Grails SDK.
+   * Not for a project of Grails 10, whose distribution has no Grails shell to start: {@link Grails10CommandExecutor}
+   * runs its commands with the command line the Gradle import resolves. Only a build of Grails 10 from before that
+   * command line, whose commands run in the shell ({@link Grails10CommandLines}), can run them in the one of a Grails
+   * SDK.
    */
   @Override
   public boolean isApplicable(@NotNull GrailsApplication grailsApplication) {

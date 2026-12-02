@@ -219,7 +219,7 @@ public final class GrailsGradleSyncStatus implements Disposable {
   /**
    * Directories that are the root of a Grails project by their files, that {@link GrailsApplicationManager}
    * does not recognise and that a blocked Gradle project covers. A directory is such a root when it has a
-   * {@code grails-app} child, or the record Grails 9 writes for a project ({@code .grails/project.yml}, see
+   * {@code grails-app} child, or the record Grails 10 writes for a project ({@code .grails/project.yml}, see
    * {@link Grails10Projects}). Needs read access; empty while indexing.
    */
   public @NotNull List<BlockedGrailsRoot> findBlockedGrailsRoots() {

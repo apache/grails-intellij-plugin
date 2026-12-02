@@ -430,10 +430,10 @@
   </extensions>
 
   <projectListeners>
-    <!-- opens the browser for run-app of a Grails 9 project, which the Gradle support runs as bootRun -->
+    <!-- opens the browser for run-app of a Grails 10 project, which the Gradle support runs as bootRun -->
     <listener class="org.apache.grails.intellij.plugin.runner.impl.Grails10RunAppBrowserLauncher"
               topic="com.intellij.execution.ExecutionListener"/>
-    <!-- asks the jar of the Grails 9 command line what it is as soon as the Grails applications are known -->
+    <!-- asks the jar of the Grails 10 command line what it is as soon as the Grails applications are known -->
     <listener class="org.apache.grails.intellij.plugin.commands.Grails10CommandLines$Prefetch"
               topic="org.apache.grails.intellij.plugin.structure.GrailsApplicationListener"/>
   </projectListeners>

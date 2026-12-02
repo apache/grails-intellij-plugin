@@ -46,13 +46,13 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * {@code run-app} of a Grails run configuration for a project of Grails 9 and later: the Gradle task
+ * {@code run-app} of a Grails run configuration for a project of Grails 10 and later: the Gradle task
  * {@code bootRun} of the project of the application, named by its path ({@link #taskPath}) and run by the Gradle
  * support of the IDE.
  * <p>
- * The command line of Grails 9 runs {@code run-app} as {@code gradlew bootRun} too, and its build commands are
- * Gradle tasks that an IDE runs itself (upgrade note 51 of the Grails guide). Run that way, the application is
- * debugged as the IDE debugs every task that starts a JVM, on a port of its choosing, and Stop cancels the build,
+ * The command line of Grails 10 runs {@code run-app} as {@code gradlew bootRun} too, and its build commands are
+ * Gradle tasks that an IDE runs itself (upgrade note 23 of the Grails 10 upgrade guide). Run that way, the application
+ * is debugged as the IDE debugs every task that starts a JVM, on a port of its choosing, and Stop cancels the build,
  * which ends the application. Started through the command line instead, debugging would need the fixed port of
  * {@code run-app --debug-jvm}, and the application would be one more process away. {@code .grails/run/app.json},
  * the record of {@code run-app}, is not written: the IDE stops what it starts, and {@code grails stop-app} does not
@@ -84,8 +84,9 @@ public final class Grails10RunApp {
 
   /**
    * @return whether a Grails run configuration of {@code application} runs {@code command} as the Gradle task
-   * {@code bootRun}: {@code run-app} of every project of Grails 9 and later, whatever runs its other commands, since
-   * {@code bootRun} needs neither the command line of Grails 9 nor the Grails shell
+   * {@code bootRun}: {@code run-app} of every project of Grails 10 and later, whatever runs its other commands, since
+   * {@code bootRun} needs neither the command line of Grails 10 nor the Grails shell. The {@code run-app} of a project
+   * of Grails 9 or earlier runs in the Grails shell
    */
   public static boolean runsAsBootRun(@NotNull GrailsApplication application, @NotNull MvcCommand command) {
     return isRunApp(command) && Grails10Projects.isGrails10OrLater(application);
@@ -129,7 +130,7 @@ public final class Grails10RunApp {
    * {@code :bootRun} for the root project of a build, {@code :shop:web:bootRun} for the project {@code :shop:web}.
    * The name alone selects the task of that name in every project below the directory Gradle is run in, so
    * {@code bootRun} for a root application whose build has other applications would start those too. The command line
-   * of Grails 9 names the tasks of the project it is run in by their path for the same reason. The path is the one the
+   * of Grails 10 names the tasks of the project it is run in by their path for the same reason. The path is the one the
    * Gradle import gave the project ({@link Grails3Application#getGradlePath()}); for an application the import says
    * no path of, it is the name alone, as before.
    */

@@ -49,8 +49,8 @@ public final class GradleGrailsApplications {
 
   /**
    * @param grailsVersion     the {@code grailsVersion} of the project
-   * @param commandsClassPath what the import resolved to run the commands: the Grails shell up to Grails 8, the
-   *                          command line from Grails 9 on (and no shell); empty when it could not be resolved
+   * @param commandsClassPath what the import resolved to run the commands: the Grails shell up to Grails 9, the
+   *                          command line from Grails 10 on (and no shell); empty when it could not be resolved
    */
   public static @NotNull Grails3Application application(@NotNull Project project,
                                                         @NotNull VirtualFile root,
@@ -62,7 +62,7 @@ public final class GradleGrailsApplications {
   }
 
   /**
-   * @param commandLineClassPath what the import resolved of the command line of Grails 9 and later
+   * @param commandLineClassPath what the import resolved of the command line of Grails 10 and later
    * @param shellClassPath       what it resolved of the Grails shell of the version
    */
   public static @NotNull Grails3Application application(@NotNull Project project,
@@ -74,7 +74,7 @@ public final class GradleGrailsApplications {
   }
 
   /**
-   * An application of Grails 9 whose Gradle project has {@code gradlePath} in its build, {@code :} for the root project.
+   * An application of Grails 10 whose Gradle project has {@code gradlePath} in its build, {@code :} for the root project.
    */
   public static @NotNull Grails3Application applicationAt(@NotNull Project project,
                                                           @NotNull VirtualFile root,

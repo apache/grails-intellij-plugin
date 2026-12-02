@@ -27,8 +27,8 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
- * The commands of a project of Grails 9 and later: those {@code grails help --json} lists in the project
- * ({@link Grails10CommandCatalog}), so that commands Grails 9 removed are not offered and those of the
+ * The commands of a project of Grails 10 and later: those {@code grails help --json} lists in the project
+ * ({@link Grails10CommandCatalog}), so that commands Grails 10 removed are not offered and those of the
  * application and its plugins are. None when its commands run in the Grails shell ({@link Grails10CommandLines}), whose
  * commands {@link Grails3CommandProvider} offers.
  */

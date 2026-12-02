@@ -68,7 +68,7 @@ final class GrailsTestConfigurationProducer extends LazyRunConfigurationProducer
                                                   @NotNull Ref<PsiElement> sourceElementRef) {
     final GrailsApplication application = GrailsApplicationManager.findApplication(context.getPsiLocation());
     if (application == null) return false;
-    // The tests of a Grails 9 project are Gradle test tasks, which the Gradle support of the IDE runs and shows;
+    // The tests of a Grails 10 project are Gradle test tasks, which the Gradle support of the IDE runs and shows;
     // its command line has no test proxy of the IDE to run them through.
     if (Grails10Projects.isGrails10OrLater(application)) return false;
 

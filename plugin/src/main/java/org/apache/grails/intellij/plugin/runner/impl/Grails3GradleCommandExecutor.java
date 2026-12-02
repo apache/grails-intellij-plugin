@@ -38,9 +38,9 @@ import static org.apache.grails.intellij.plugin.runner.util.GrailsExecutionUtils
 public final class Grails3GradleCommandExecutor extends GrailsCommandLineExecutor {
 
   /**
-   * The Grails shell of Grails 3 to 8, which the Gradle import resolved. A project of Grails 9 has no shell, and
-   * {@link Grails10CommandExecutor} runs its commands; only a build of Grails 9 from before its command line, whose jar
-   * does not answer as that command line does, or for which the shell is chosen, runs them here
+   * The Grails shell of Grails 3 to 9, which the Gradle import resolved. A project of Grails 10 has no shell, and
+   * {@link Grails10CommandExecutor} runs its commands; only a build of Grails 10 from before its command line, whose
+   * jar does not answer as that command line does, or for which the shell is chosen, runs them here
    * ({@link Grails10CommandLines}).
    */
   @Override

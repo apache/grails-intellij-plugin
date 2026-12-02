@@ -49,7 +49,7 @@ public class Grails3ApplicationGradlePathTest extends GrailsTestCase {
     }
     DataNode<ModuleData> node = new DataNode<>(ProjectKeys.MODULE, module, null);
     node.createChild(GrailsModuleData.KEY,
-                     new GrailsModuleData(GradleConstants.SYSTEM_ID, "9.0.0", GradleGrailsApplications.PLUGIN_ID, List.of(), List.of()));
+                     new GrailsModuleData(GradleConstants.SYSTEM_ID, "10.0.0", GradleGrailsApplications.PLUGIN_ID, List.of(), List.of()));
     return new Grails3MultiModuleApplication(getProject(), root, node);
   }
 

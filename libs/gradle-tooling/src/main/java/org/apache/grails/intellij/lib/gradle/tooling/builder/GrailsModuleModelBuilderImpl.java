@@ -41,7 +41,7 @@ public class GrailsModuleModelBuilderImpl extends AbstractModelBuilderService {
   /** Title of the Build tool window message reported when the Grails shell cannot be resolved. */
   public static final String SHELL_NOT_RESOLVED_TITLE = "Grails shell could not be resolved";
 
-  /** Title of the Build tool window message reported when the command line of Grails 9+ cannot be resolved. */
+  /** Title of the Build tool window message reported when the command line of Grails 10+ cannot be resolved. */
   public static final String COMMAND_LINE_NOT_RESOLVED_TITLE = "Grails command line could not be resolved";
 
   @Override
@@ -88,15 +88,15 @@ public class GrailsModuleModelBuilderImpl extends AbstractModelBuilderService {
   }
 
   /**
-   * Grails 9 publishes no shell: a project's commands run in the one command line, which is the {@code all} jar of
+   * Grails 10 publishes no shell: a project's commands run in the one command line, which is the {@code all} jar of
    * {@code org.apache.grails:grails-cli} (see {@link GrailsCommandLine}). That jar holds every class the command line
    * needs, so the dependency is not transitive.
    * <p>
-   * The builds of Grails 9 from before that command line (snapshots and milestones) still publish the shell of their
-   * version, and their {@code grails-cli} jar does not answer {@code help --json}; the IDE then runs the commands in the
-   * shell, as for Grails 8. So the shell is resolved too. A release of Grails 9 has none, so its absence alone is not
-   * reported; that neither of the two can be resolved is, once. As for Grails 8, it costs the module only its Grails
-   * commands: the Grails run configuration runs {@code bootRun}.
+   * The builds of Grails 10 from before that command line (snapshots and milestones) still publish the shell of their
+   * version, and their {@code grails-cli} jar does not answer {@code help --json}; the IDE then runs the commands in
+   * the shell, as for Grails 7, 8 and 9. So the shell is resolved too. A release of Grails 10 has none, so its absence
+   * alone is not reported; that neither of the two can be resolved is, once. As for Grails 7, 8 and 9, it costs the
+   * module only its Grails commands: the Grails run configuration runs {@code bootRun}.
    */
   private @NotNull GrailsModuleImpl buildGrails10(Project project, ModelBuilderContext context, Context grailsContext, String version) {
     String coordinates = GrailsCommandLine.coordinates(version);
@@ -119,7 +119,7 @@ public class GrailsModuleModelBuilderImpl extends AbstractModelBuilderService {
         .withTitle(COMMAND_LINE_NOT_RESOLVED_TITLE)
         .withText("Unable to resolve " + coordinates + " for '" + project.getName() + "', so Grails commands are not" +
                   " available for it (nor is " + GrailsCommandLine.shellCoordinates(version) + ", the Grails shell that" +
-                  " builds of Grails 9 from before its command line have). The Grails run configuration still runs the" +
+                  " builds of Grails 10 from before its command line have). The Grails run configuration still runs the" +
                   " application with the Gradle task bootRun. Add a repository that provides the Grails command line" +
                   " (Maven Central has every release), then reload the Gradle project.")
         .withException(commandLineUrls.failure)

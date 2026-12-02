@@ -53,21 +53,23 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
- * Which command line runs the commands of a project of Grails 9 and later: the command line of Grails 9 or the Grails
- * shell of its version, and the notice the plugin gives when that is not what a project of Grails 9 is expected to have.
+ * Which command line runs the commands of a project of Grails 10 and later: the command line of Grails 10 or the
+ * Grails shell of its version, and the notice the plugin gives when that is not what a project of Grails 10 is expected
+ * to have. A project of Grails 9 or earlier runs the Grails shell, and nothing here asks about it.
  * <p>
- * With {@link GrailsCommandLineSettings.Choice#AUTOMATIC}, the default, it is the command line of Grails 9 when its jar
- * answers {@code help --json} as that command line does ({@link Grails10CommandLineProbe}). A jar that does not, as the
- * jar of a build of Grails 9 from before its command line, gives way to the Grails shell of the version, when the
- * Gradle import resolved one, as for Grails 8. Without a shell the command line stays, without completion of the names
- * of its commands. The other two choices take one or the other whatever the jar answers.
+ * With {@link GrailsCommandLineSettings.Choice#AUTOMATIC}, the default, it is the command line of Grails 10 when its
+ * jar answers {@code help --json} as that command line does ({@link Grails10CommandLineProbe}). A jar that does not, as the
+ * jar of a build of Grails 10 from before its command line, gives way to the Grails shell of the version, when the
+ * Gradle import resolved one, as for Grails 7, 8 and 9. Without a shell the command line stays, without completion of
+ * the names of its commands. The other two choices take one or the other whatever the jar answers.
  * <p>
- * The choice never waits for the jar on the event dispatch thread: while it is being asked, the command line of Grails 9
- * is taken, which is what a release of Grails 9 has. The jar is asked as soon as the Grails applications of the project
- * are known ({@link Prefetch}), which is long before a command is typed. Whatever the jar answers, and whatever the
- * listing of the commands of a project then comes to, the plugin says so at most once for each project and jar.
+ * The choice never waits for the jar on the event dispatch thread: while it is being asked, the command line of
+ * Grails 10 is taken, which is what a release of Grails 10 has. The jar is asked as soon as the Grails applications of
+ * the project are known ({@link Prefetch}), which is long before a command is typed. Whatever the jar answers, and
+ * whatever the listing of the commands of a project then comes to, the plugin says so at most once for each project
+ * and jar.
  * <p>
- * Running the application and its tests does not depend on any of this: for every project of Grails 9 and later they
+ * Running the application and its tests does not depend on any of this: for every project of Grails 10 and later they
  * are the Gradle tasks {@code bootRun} and {@code test}.
  */
 @Service(Service.Level.PROJECT)
@@ -75,9 +77,9 @@ public final class Grails10CommandLines {
 
   /** What runs the commands of an application. */
   public enum Runner {
-    /** The Grails shell: every application up to Grails 8, and one of Grails 9 that is chosen or found to have it. */
+    /** The Grails shell: every application up to Grails 9, and one of Grails 10 that is chosen or found to have it. */
     SHELL,
-    /** The command line of Grails 9. */
+    /** The command line of Grails 10. */
     COMMAND_LINE
   }
 
@@ -101,7 +103,7 @@ public final class Grails10CommandLines {
     return project.getService(Grails10CommandLines.class);
   }
 
-  /** @return whether the commands of {@code application} run in the command line of Grails 9; never waits */
+  /** @return whether the commands of {@code application} run in the command line of Grails 10; never waits */
   public static boolean runsCommandLine(@NotNull GrailsApplication application) {
     return getInstance(application.getProject()).runnerOf(application) == Runner.COMMAND_LINE;
   }

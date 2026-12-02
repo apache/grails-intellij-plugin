@@ -33,6 +33,7 @@ import org.apache.grails.intellij.lib.testFramework.GrailsTestUtil;
 import org.apache.grails.intellij.plugin.commands.Grails10HelpDocument;
 import org.apache.grails.intellij.plugin.mvc.MvcCommand;
 import org.apache.grails.intellij.plugin.runner.impl.Grails10CommandExecutor;
+import org.apache.grails.intellij.plugin.runner.impl.Grails10RunApp;
 import org.apache.grails.intellij.plugin.runner.impl.Grails3GradleCommandExecutor;
 import org.apache.grails.intellij.plugin.runner.impl.Grails3InstallationCommandExecutor;
 import org.apache.grails.intellij.plugin.structure.Grails3Application;
@@ -52,36 +53,40 @@ import java.util.jar.JarOutputStream;
 import java.util.jar.Manifest;
 
 /**
- * The commands of a project of Grails 9 run in the command line of Grails 9, {@code org.apache.grails:grails-cli}, as
- * upgrade note 51 of the Grails guide asks of a tool, started by the class the manifest of its jar names; those of
- * Grails 3 to 8 keep running in the Grails shell.
+ * The commands of a project of Grails 10 run in the command line of Grails 10, {@code org.apache.grails:grails-cli}, as
+ * upgrade note 23 of the Grails 10 upgrade guide asks of a tool, started by the class the manifest of its jar names;
+ * those of Grails 3 to 9 keep running in the Grails shell.
  */
 public class Grails10CommandExecutorTest extends GrailsTestCase {
 
-  private static final String CLI_JAR = "/repo/org/apache/grails/grails-cli/9.0.0/grails-cli-9.0.0-all.jar";
+  private static final String CLI_JAR = "/repo/org/apache/grails/grails-cli/10.0.0/grails-cli-10.0.0-all.jar";
   private static final String SHELL_JAR = "/repo/org/apache/grails/grails-shell-cli/8.1.2/grails-shell-cli-8.1.2.jar";
 
   private Grails3Application application(String grailsVersion, List<String> classPath) {
-    VirtualFile root = myFixture.addFileToProject("shop/gradle.properties", "grailsVersion=" + grailsVersion).getVirtualFile().getParent();
+    return application("shop", grailsVersion, classPath);
+  }
+
+  private Grails3Application application(String directory, String grailsVersion, List<String> classPath) {
+    VirtualFile root = myFixture.addFileToProject(directory + "/gradle.properties", "grailsVersion=" + grailsVersion).getVirtualFile().getParent();
     return GradleGrailsApplications.application(getProject(), root, grailsVersion, classPath);
   }
 
   public void testAProjectOfGrails10RunsTheCommandLineOfGrails10() {
-    Grails3Application grails10 = application("9.0.0", List.of(CLI_JAR));
+    Grails3Application grails10 = application("10.0.0", List.of(CLI_JAR));
 
     assertInstanceOf(GrailsCommandExecutor.getGrailsExecutor(grails10), Grails10CommandExecutor.class);
-    assertFalse("Grails 9 has no shell", new Grails3GradleCommandExecutor().isApplicable(grails10));
-    assertFalse("the distribution of Grails 9 has no shell", new Grails3InstallationCommandExecutor().isApplicable(grails10));
+    assertFalse("Grails 10 has no shell", new Grails3GradleCommandExecutor().isApplicable(grails10));
+    assertFalse("the distribution of Grails 10 has no shell", new Grails3InstallationCommandExecutor().isApplicable(grails10));
   }
 
   /**
-   * A project imported before the plugin resolved the command line of Grails 9, or a build of Grails 9 that publishes
+   * A project imported before the plugin resolved the command line of Grails 10, or a build of Grails 10 that publishes
    * the shell and no jar of the command line, runs its commands in the shell the import resolved.
    */
   public void testAProjectOfGrails10WithAShellAndNoCommandLineRunsTheShell() throws ExecutionException {
-    VirtualFile root = myFixture.addFileToProject("shop/gradle.properties", "grailsVersion=9.0.0-SNAPSHOT").getVirtualFile().getParent();
-    String shellJar = "/repo/org/apache/grails/grails-shell-cli/9.0.0-SNAPSHOT/grails-shell-cli-9.0.0-SNAPSHOT.jar";
-    Grails3Application grails10 = GradleGrailsApplications.application(getProject(), root, "9.0.0-SNAPSHOT", List.of(CLI_JAR), List.of(shellJar));
+    VirtualFile root = myFixture.addFileToProject("shop/gradle.properties", "grailsVersion=10.0.0-SNAPSHOT").getVirtualFile().getParent();
+    String shellJar = "/repo/org/apache/grails/grails-shell-cli/10.0.0-SNAPSHOT/grails-shell-cli-10.0.0-SNAPSHOT.jar";
+    Grails3Application grails10 = GradleGrailsApplications.application(getProject(), root, "10.0.0-SNAPSHOT", List.of(CLI_JAR), List.of(shellJar));
 
     assertTrue("a jar of the command line that is not on disk is not asked",
                GrailsCommandExecutor.getGrailsExecutor(grails10) instanceof Grails3GradleCommandExecutor);
@@ -91,15 +96,32 @@ public class Grails10CommandExecutorTest extends GrailsTestCase {
     assertTrue("run-app is still bootRun", GrailsRunConfigurationType.isRunnable(grails10));
   }
 
-  public void testAProjectOfGrails8KeepsTheShell() {
-    Grails3Application grails8 = application("8.1.2", List.of(SHELL_JAR));
+  /** Grails 7, 8 and 9 publish the Grails shell, and the import resolves it for their projects, which run it as before. */
+  public void testProjectsOfGrails7To9KeepTheShell() {
+    for (String version : List.of("7.0.0", "8.1.2", "9.0.0-SNAPSHOT", "9.0.1")) {
+      String shellJar = SHELL_JAR.replace("8.1.2", version);
+      Grails3Application application = application("grails-" + version, version, List.of(shellJar));
 
-    assertInstanceOf(GrailsCommandExecutor.getGrailsExecutor(grails8), Grails3GradleCommandExecutor.class);
-    assertFalse(new Grails10CommandExecutor().isApplicable(grails8));
+      assertInstanceOf(GrailsCommandExecutor.getGrailsExecutor(application), Grails3GradleCommandExecutor.class);
+      assertFalse(version, new Grails10CommandExecutor().isApplicable(application));
+      assertFalse("run-app runs in the shell: " + version, Grails10RunApp.runsAsBootRun(application, MvcCommand.parse("run-app")));
+      assertTrue(version, GrailsRunConfigurationType.isRunnable(application));
+    }
+  }
+
+  /** Without the shell a project of Grails 9 has nothing to run its commands or run-app in, as one of Grails 8 has not. */
+  public void testAProjectOfGrails9WithoutAShellIsNotRunnable() {
+    for (String version : List.of("8.1.2", "9.0.1")) {
+      Grails3Application application = application("grails-" + version, version, List.of());
+
+      assertNull(version, GrailsCommandExecutor.getGrailsExecutor(application));
+      assertFalse(version, Grails10RunApp.runsAsBootRun(application, MvcCommand.parse("run-app")));
+      assertFalse(version, GrailsRunConfigurationType.isRunnable(application));
+    }
   }
 
   public void testTheCommandLineIsStartedAsTheContractSays() throws ExecutionException {
-    Grails3Application grails10 = application("9.0.0", List.of(CLI_JAR));
+    Grails3Application grails10 = application("10.0.0", List.of(CLI_JAR));
 
     JavaParameters params = new Grails10CommandExecutor().createJavaParameters(grails10, MvcCommand.parse("create-controller com.example.Book"));
 
@@ -116,8 +138,8 @@ public class Grails10CommandExecutorTest extends GrailsTestCase {
   public void testTheStartClassIsTheOneTheManifestOfTheJarNames() throws Exception {
     Path directory = Files.createTempDirectory("grails-cli");
     try {
-      Path current = jar(directory.resolve("grails-cli-9.0.0-all.jar"), "org.apache.grails.forge.cli.GrailsCli");
-      Path earlier = jar(directory.resolve("grails-cli-9.0.0-M1-all.jar"), "org.apache.grails.cli.GrailsCli");
+      Path current = jar(directory.resolve("grails-cli-10.0.0-all.jar"), "org.apache.grails.forge.cli.GrailsCli");
+      Path earlier = jar(directory.resolve("grails-cli-10.0.0-M1-all.jar"), "org.apache.grails.cli.GrailsCli");
       Path none = jar(directory.resolve("grails-cli-none-all.jar"), null);
       Path notAJar = Files.writeString(directory.resolve("grails-cli-broken-all.jar"), "not a jar");
 
@@ -132,7 +154,7 @@ public class Grails10CommandExecutorTest extends GrailsTestCase {
       }
 
       JavaParameters params = new Grails10CommandExecutor()
-        .createJavaParameters(application("9.0.0", List.of(earlier.toString())), MvcCommand.parse("compile"));
+        .createJavaParameters(application("10.0.0", List.of(earlier.toString())), MvcCommand.parse("compile"));
       assertEquals("org.apache.grails.cli.GrailsCli", params.getMainClass());
     }
     finally {
@@ -154,7 +176,7 @@ public class Grails10CommandExecutorTest extends GrailsTestCase {
   }
 
   public void testVmOptionsOfTheCommandReachTheCommandLine() throws ExecutionException {
-    Grails3Application grails10 = application("9.0.0", List.of(CLI_JAR));
+    Grails3Application grails10 = application("10.0.0", List.of(CLI_JAR));
 
     JavaParameters params = new Grails10CommandExecutor()
       .createJavaParameters(grails10, MvcCommand.parse("compile").setVmOptions("-Xmx512m -Dhttps.proxyHost=proxy"));
@@ -191,7 +213,7 @@ public class Grails10CommandExecutorTest extends GrailsTestCase {
     return result;
   }
 
-  /** Upgrade note 43: {@code grails prod war} is {@code grails war -Dgrails.env=production}. */
+  /** Upgrade note 15 of the Grails 10 upgrade guide: {@code grails prod war} is {@code grails war -Dgrails.env=production}. */
   public void testACommandOfTheCommandLineTakesTheEnvironmentAndPropertiesAfterItsName() throws Exception {
     Grails10HelpDocument document = webApplication();
 
@@ -212,7 +234,7 @@ public class Grails10CommandExecutorTest extends GrailsTestCase {
    */
   public void testACommandOfAPluginIsRunInTheEnvironmentByRunTool() throws Exception {
     Grails10HelpDocument document = webApplication();
-    assertEquals("org.apache.grails:grails-data-hibernate5-cli:9.0.0-SNAPSHOT", document.getCommand("schema-export").origin());
+    assertEquals("org.apache.grails:grails-data-hibernate5-cli:10.0.0-SNAPSHOT", document.getCommand("schema-export").origin());
 
     assertEquals(typed("run-tool", "-Dgrails.env=production", "schema-export", "--datasource=reports"),
                  programArguments("prod schema-export --datasource=reports", document));
@@ -272,7 +294,7 @@ public class Grails10CommandExecutorTest extends GrailsTestCase {
     assertEquals(typed("run-command", "dbm-update"), programArguments("run-command dbm-update", document));
   }
 
-  /** A standalone tool, which a build of Grails 9 lists with its own {@code target}, is run by {@code run-tool} in an environment too. */
+  /** A standalone tool, which a build of Grails 10 lists with its own {@code target}, is run by {@code run-tool} in an environment too. */
   public void testAStandaloneToolIsRunInTheEnvironmentByRunTool() throws Exception {
     Grails10HelpDocument document = webApplication();
     assertTrue(document.getCommand("query-tail").isStandalone());
@@ -335,7 +357,7 @@ public class Grails10CommandExecutorTest extends GrailsTestCase {
   }
 
   public void testACommandLineTheImportDidNotResolveIsReported() {
-    Grails3Application grails10 = application("9.0.0-SNAPSHOT", List.of());
+    Grails3Application grails10 = application("10.0.0-SNAPSHOT", List.of());
 
     // the run configuration runs bootRun without the command line
     assertInstanceOf(GrailsCommandExecutor.getGrailsExecutor(grails10), Grails10CommandExecutor.class);
@@ -345,7 +367,7 @@ public class Grails10CommandExecutorTest extends GrailsTestCase {
       fail("a command needs the command line");
     }
     catch (ExecutionException e) {
-      assertTrue(e.getMessage(), e.getMessage().contains("org.apache.grails:grails-cli:9.0.0-SNAPSHOT:all"));
+      assertTrue(e.getMessage(), e.getMessage().contains("org.apache.grails:grails-cli:10.0.0-SNAPSHOT:all"));
     }
   }
 }

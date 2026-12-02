@@ -57,12 +57,12 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
- * The commands of the projects of Grails 9 and later, as {@code grails help --json} lists them in each project.
+ * The commands of the projects of Grails 10 and later, as {@code grails help --json} lists them in each project.
  * <p>
- * The command line of Grails 9 decides which commands a project has: those of the command line itself, the code
+ * The command line of Grails 10 decides which commands a project has: those of the command line itself, the code
  * generation commands its record allows, the commands of the application and its plugins that the build listed in
  * {@code .grails/cache/command-catalog.json}, and the scripts in {@code src/main/scripts}. Rather than carry a list
- * of its own, the plugin asks the command line (upgrade note 51 of the Grails guide).
+ * of its own, the plugin asks the command line (upgrade note 23 of the Grails 10 upgrade guide).
  * <p>
  * Asking starts a JVM, so a document is kept for each project and asked again only when it can be out of date: when
  * one of the files the answer depends on ({@link #INPUTS}) has changed, when the class path or version of the command
@@ -73,8 +73,8 @@ import java.util.concurrent.TimeoutException;
  * for in the background.
  * <p>
  * Only a command line whose jar answered {@code help --json} with a document the plugin reads is asked
- * ({@link Grails10CommandLineProbe}): one that did not, as a build of Grails 9 from before its command line, would do no
- * better in the project, and its commands run in the Grails shell when it has one.
+ * ({@link Grails10CommandLineProbe}): one that did not, as a build of Grails 10 from before its command line, would do
+ * no better in the project, and its commands run in the Grails shell when it has one.
  */
 @Service(Service.Level.PROJECT)
 public final class Grails10CommandCatalog implements Disposable {
@@ -223,7 +223,7 @@ public final class Grails10CommandCatalog implements Disposable {
 
   private static @NotNull String runHelpJson(@NotNull GrailsApplication application) throws ExecutionException {
     if (!(GrailsCommandExecutor.getGrailsExecutor(application) instanceof Grails10CommandExecutor executor)) {
-      throw new ExecutionException("No Grails 9 command line for " + application.getRoot().getPath());
+      throw new ExecutionException("No Grails 10 command line for " + application.getRoot().getPath());
     }
     GeneralCommandLine commandLine = executor.createCommandLine(application, new MvcCommand("help", "--json"));
     ProcessOutput output = ExecUtil.execAndGetOutput(commandLine, TIMEOUT_MILLIS);

@@ -27,7 +27,7 @@ import org.apache.grails.intellij.plugin.runner.util.GrailsExecutionUtils;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Opens the browser for a {@code run-app} of a project of Grails 9 that the Gradle support runs
+ * Opens the browser for a {@code run-app} of a project of Grails 10 that the Gradle support runs
  * ({@link Grails10RunApp}), once the application says where it runs, as the Grails run configuration does for the
  * Grails shell. The Gradle run carries the address in {@link Grails10RunApp#LAUNCH_BROWSER_URL}.
  */

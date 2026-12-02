@@ -53,7 +53,7 @@ import java.util.List;
  * The Grails settings page. It edits the global defaults (application service) and
  * this project's own folders (project service) together and previews the folders the Grails view
  * will actually show. The global defaults apply to every Grails project; this project's folders
- * are added to them. It also chooses the command line of this project's applications of Grails 9 and
+ * are added to them. It also chooses the command line of this project's applications of Grails 10 and
  * later ({@link GrailsCommandLineSettings}).
  */
 public class GrailsCustomFoldersConfigurable implements Configurable {
