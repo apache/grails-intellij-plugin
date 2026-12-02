@@ -30,11 +30,11 @@ import com.intellij.util.PathUtil;
 import org.apache.grails.intellij.lib.grails.rt.GrailsRtMarker;
 import org.apache.grails.intellij.lib.testFramework.GrailsTestCase;
 import org.apache.grails.intellij.lib.testFramework.GrailsTestUtil;
-import org.apache.grails.intellij.plugin.commands.Grails9HelpDocument;
+import org.apache.grails.intellij.plugin.commands.Grails10HelpDocument;
 import org.apache.grails.intellij.plugin.mvc.MvcCommand;
+import org.apache.grails.intellij.plugin.runner.impl.Grails10CommandExecutor;
 import org.apache.grails.intellij.plugin.runner.impl.Grails3GradleCommandExecutor;
 import org.apache.grails.intellij.plugin.runner.impl.Grails3InstallationCommandExecutor;
-import org.apache.grails.intellij.plugin.runner.impl.Grails9CommandExecutor;
 import org.apache.grails.intellij.plugin.structure.Grails3Application;
 import org.apache.grails.intellij.plugin.structure.GradleGrailsApplications;
 
@@ -56,7 +56,7 @@ import java.util.jar.Manifest;
  * upgrade note 51 of the Grails guide asks of a tool, started by the class the manifest of its jar names; those of
  * Grails 3 to 8 keep running in the Grails shell.
  */
-public class Grails9CommandExecutorTest extends GrailsTestCase {
+public class Grails10CommandExecutorTest extends GrailsTestCase {
 
   private static final String CLI_JAR = "/repo/org/apache/grails/grails-cli/9.0.0/grails-cli-9.0.0-all.jar";
   private static final String SHELL_JAR = "/repo/org/apache/grails/grails-shell-cli/8.1.2/grails-shell-cli-8.1.2.jar";
@@ -66,42 +66,42 @@ public class Grails9CommandExecutorTest extends GrailsTestCase {
     return GradleGrailsApplications.application(getProject(), root, grailsVersion, classPath);
   }
 
-  public void testAProjectOfGrails9RunsTheCommandLineOfGrails9() {
-    Grails3Application grails9 = application("9.0.0", List.of(CLI_JAR));
+  public void testAProjectOfGrails10RunsTheCommandLineOfGrails10() {
+    Grails3Application grails10 = application("9.0.0", List.of(CLI_JAR));
 
-    assertInstanceOf(GrailsCommandExecutor.getGrailsExecutor(grails9), Grails9CommandExecutor.class);
-    assertFalse("Grails 9 has no shell", new Grails3GradleCommandExecutor().isApplicable(grails9));
-    assertFalse("the distribution of Grails 9 has no shell", new Grails3InstallationCommandExecutor().isApplicable(grails9));
+    assertInstanceOf(GrailsCommandExecutor.getGrailsExecutor(grails10), Grails10CommandExecutor.class);
+    assertFalse("Grails 9 has no shell", new Grails3GradleCommandExecutor().isApplicable(grails10));
+    assertFalse("the distribution of Grails 9 has no shell", new Grails3InstallationCommandExecutor().isApplicable(grails10));
   }
 
   /**
    * A project imported before the plugin resolved the command line of Grails 9, or a build of Grails 9 that publishes
    * the shell and no jar of the command line, runs its commands in the shell the import resolved.
    */
-  public void testAProjectOfGrails9WithAShellAndNoCommandLineRunsTheShell() throws ExecutionException {
+  public void testAProjectOfGrails10WithAShellAndNoCommandLineRunsTheShell() throws ExecutionException {
     VirtualFile root = myFixture.addFileToProject("shop/gradle.properties", "grailsVersion=9.0.0-SNAPSHOT").getVirtualFile().getParent();
     String shellJar = "/repo/org/apache/grails/grails-shell-cli/9.0.0-SNAPSHOT/grails-shell-cli-9.0.0-SNAPSHOT.jar";
-    Grails3Application grails9 = GradleGrailsApplications.application(getProject(), root, "9.0.0-SNAPSHOT", List.of(CLI_JAR), List.of(shellJar));
+    Grails3Application grails10 = GradleGrailsApplications.application(getProject(), root, "9.0.0-SNAPSHOT", List.of(CLI_JAR), List.of(shellJar));
 
     assertTrue("a jar of the command line that is not on disk is not asked",
-               GrailsCommandExecutor.getGrailsExecutor(grails9) instanceof Grails3GradleCommandExecutor);
-    JavaParameters params = new Grails3GradleCommandExecutor().createJavaParameters(grails9, MvcCommand.parse("create-controller Book"));
+               GrailsCommandExecutor.getGrailsExecutor(grails10) instanceof Grails3GradleCommandExecutor);
+    JavaParameters params = new Grails3GradleCommandExecutor().createJavaParameters(grails10, MvcCommand.parse("create-controller Book"));
     assertEquals("org.grails.cli.GrailsCli", params.getMainClass());
     assertTrue(params.getClassPath().getPathList().toString(), params.getClassPath().getPathList().contains(new File(shellJar).getPath()));
-    assertTrue("run-app is still bootRun", GrailsRunConfigurationType.isRunnable(grails9));
+    assertTrue("run-app is still bootRun", GrailsRunConfigurationType.isRunnable(grails10));
   }
 
   public void testAProjectOfGrails8KeepsTheShell() {
     Grails3Application grails8 = application("8.1.2", List.of(SHELL_JAR));
 
     assertInstanceOf(GrailsCommandExecutor.getGrailsExecutor(grails8), Grails3GradleCommandExecutor.class);
-    assertFalse(new Grails9CommandExecutor().isApplicable(grails8));
+    assertFalse(new Grails10CommandExecutor().isApplicable(grails8));
   }
 
   public void testTheCommandLineIsStartedAsTheContractSays() throws ExecutionException {
-    Grails3Application grails9 = application("9.0.0", List.of(CLI_JAR));
+    Grails3Application grails10 = application("9.0.0", List.of(CLI_JAR));
 
-    JavaParameters params = new Grails9CommandExecutor().createJavaParameters(grails9, MvcCommand.parse("create-controller com.example.Book"));
+    JavaParameters params = new Grails10CommandExecutor().createJavaParameters(grails10, MvcCommand.parse("create-controller com.example.Book"));
 
     assertEquals("a jar that cannot be read names no start class", "org.apache.grails.forge.cli.GrailsCli", params.getMainClass());
     assertEquals("the command line jar holds every class it needs, and no script of the IDE runs in it",
@@ -110,7 +110,7 @@ public class Grails9CommandExecutorTest extends GrailsTestCase {
     assertEquals(List.of("--plain-output", "--non-interactive", "create-controller", "com.example.Book"),
                  params.getProgramParametersList().getList());
     assertTrue(params.getVMParametersList().getList().toString(), params.getVMParametersList().hasParameter("-XX:TieredStopAtLevel=1"));
-    assertEquals(grails9.getRoot().getPath(), params.getWorkingDirectory());
+    assertEquals(grails10.getRoot().getPath(), params.getWorkingDirectory());
   }
 
   public void testTheStartClassIsTheOneTheManifestOfTheJarNames() throws Exception {
@@ -121,17 +121,17 @@ public class Grails9CommandExecutorTest extends GrailsTestCase {
       Path none = jar(directory.resolve("grails-cli-none-all.jar"), null);
       Path notAJar = Files.writeString(directory.resolve("grails-cli-broken-all.jar"), "not a jar");
 
-      assertEquals("org.apache.grails.forge.cli.GrailsCli", Grails9CommandExecutor.mainClass(List.of(current.toString())));
+      assertEquals("org.apache.grails.forge.cli.GrailsCli", Grails10CommandExecutor.mainClass(List.of(current.toString())));
       assertEquals("the class moves without the plugin having to", "org.apache.grails.cli.GrailsCli",
-                   Grails9CommandExecutor.mainClass(List.of(earlier.toString())));
+                   Grails10CommandExecutor.mainClass(List.of(earlier.toString())));
       assertEquals("the first jar that names one", "org.apache.grails.cli.GrailsCli",
-                   Grails9CommandExecutor.mainClass(List.of(none.toString(), earlier.toString(), current.toString())));
+                   Grails10CommandExecutor.mainClass(List.of(none.toString(), earlier.toString(), current.toString())));
       for (Path withoutOne : List.of(none, notAJar, directory.resolve("missing.jar"))) {
         assertEquals(withoutOne.toString(), "org.apache.grails.forge.cli.GrailsCli",
-                     Grails9CommandExecutor.mainClass(List.of(withoutOne.toString())));
+                     Grails10CommandExecutor.mainClass(List.of(withoutOne.toString())));
       }
 
-      JavaParameters params = new Grails9CommandExecutor()
+      JavaParameters params = new Grails10CommandExecutor()
         .createJavaParameters(application("9.0.0", List.of(earlier.toString())), MvcCommand.parse("compile"));
       assertEquals("org.apache.grails.cli.GrailsCli", params.getMainClass());
     }
@@ -154,10 +154,10 @@ public class Grails9CommandExecutorTest extends GrailsTestCase {
   }
 
   public void testVmOptionsOfTheCommandReachTheCommandLine() throws ExecutionException {
-    Grails3Application grails9 = application("9.0.0", List.of(CLI_JAR));
+    Grails3Application grails10 = application("9.0.0", List.of(CLI_JAR));
 
-    JavaParameters params = new Grails9CommandExecutor()
-      .createJavaParameters(grails9, MvcCommand.parse("compile").setVmOptions("-Xmx512m -Dhttps.proxyHost=proxy"));
+    JavaParameters params = new Grails10CommandExecutor()
+      .createJavaParameters(grails10, MvcCommand.parse("compile").setVmOptions("-Xmx512m -Dhttps.proxyHost=proxy"));
 
     assertTrue(params.getVMParametersList().hasParameter("-Xmx512m"));
     assertEquals("proxy", params.getVMParametersList().getPropertyValue("https.proxyHost"));
@@ -166,23 +166,23 @@ public class Grails9CommandExecutorTest extends GrailsTestCase {
   private static final List<String> OPTIONS = List.of("--plain-output", "--non-interactive");
 
   /** The commands of a web application, as its command line lists them: its own, and those of the plugins of the application. */
-  private static Grails9HelpDocument webApplication() throws IOException {
-    return Grails9HelpDocument.parse(
-      Files.readString(Path.of(GrailsTestUtil.getTestRootPath("/testdata/grails9/help-json/web-app.json")), StandardCharsets.UTF_8));
+  private static Grails10HelpDocument webApplication() throws IOException {
+    return Grails10HelpDocument.parse(
+      Files.readString(Path.of(GrailsTestUtil.getTestRootPath("/testdata/grails10/help-json/web-app.json")), StandardCharsets.UTF_8));
   }
 
   /** A document with the commands of the web application and one more of the application, by a script or by a class. */
-  private static Grails9HelpDocument withACommandOfTheApplication(String name, String registration) throws IOException {
+  private static Grails10HelpDocument withACommandOfTheApplication(String name, String registration) throws IOException {
     ObjectNode root = (ObjectNode)new ObjectMapper().readTree(
-      Files.readString(Path.of(GrailsTestUtil.getTestRootPath("/testdata/grails9/help-json/web-app.json")), StandardCharsets.UTF_8));
+      Files.readString(Path.of(GrailsTestUtil.getTestRootPath("/testdata/grails10/help-json/web-app.json")), StandardCharsets.UTF_8));
     ObjectNode command = ((ArrayNode)root.get("commands")).addObject();
     command.put("name", name).put("description", "").put("project", true).put("origin", "application")
       .put("target", "application").put("startsApplication", !"script".equals(registration)).put("registration", registration);
-    return Grails9HelpDocument.parse(root.toString());
+    return Grails10HelpDocument.parse(root.toString());
   }
 
-  private static List<String> programArguments(String commandLine, Grails9HelpDocument document) throws ExecutionException {
-    return Grails9CommandExecutor.programArguments(MvcCommand.parse(commandLine), OPTIONS, () -> document);
+  private static List<String> programArguments(String commandLine, Grails10HelpDocument document) throws ExecutionException {
+    return Grails10CommandExecutor.programArguments(MvcCommand.parse(commandLine), OPTIONS, () -> document);
   }
 
   private static List<String> typed(String... arguments) {
@@ -193,7 +193,7 @@ public class Grails9CommandExecutorTest extends GrailsTestCase {
 
   /** Upgrade note 43: {@code grails prod war} is {@code grails war -Dgrails.env=production}. */
   public void testACommandOfTheCommandLineTakesTheEnvironmentAndPropertiesAfterItsName() throws Exception {
-    Grails9HelpDocument document = webApplication();
+    Grails10HelpDocument document = webApplication();
 
     assertEquals(typed("assemble", "-Dgrails.env=production"), programArguments("prod assemble", document));
     assertEquals("by another of its names", typed("war", "-Dgrails.env=production"), programArguments("prod war", document));
@@ -211,7 +211,7 @@ public class Grails9CommandExecutorTest extends GrailsTestCase {
    * in development. {@code run-tool} takes the environment in front of the name of the command it runs.
    */
   public void testACommandOfAPluginIsRunInTheEnvironmentByRunTool() throws Exception {
-    Grails9HelpDocument document = webApplication();
+    Grails10HelpDocument document = webApplication();
     assertEquals("org.apache.grails:grails-data-hibernate5-cli:9.0.0-SNAPSHOT", document.getCommand("schema-export").origin());
 
     assertEquals(typed("run-tool", "-Dgrails.env=production", "schema-export", "--datasource=reports"),
@@ -231,7 +231,7 @@ public class Grails9CommandExecutorTest extends GrailsTestCase {
   }
 
   public void testACommandOfTheApplicationIsRunInTheEnvironmentByRunTool() throws Exception {
-    Grails9HelpDocument document = withACommandOfTheApplication("dbm-update", "class");
+    Grails10HelpDocument document = withACommandOfTheApplication("dbm-update", "class");
     assertFalse(document.getCommand("dbm-update").isBuiltIn());
     assertFalse(document.getCommand("dbm-update").isScript());
 
@@ -241,7 +241,7 @@ public class Grails9CommandExecutorTest extends GrailsTestCase {
   }
 
   public void testRunCommandTakesTheEnvironmentInFrontOfTheNameOfTheCommandItRuns() throws Exception {
-    Grails9HelpDocument document = webApplication();
+    Grails10HelpDocument document = webApplication();
 
     assertEquals(typed("run-tool", "-Dgrails.env=production", "dbm-update", "--contexts=live"),
                  programArguments("prod run-tool dbm-update --contexts=live", document));
@@ -259,12 +259,12 @@ public class Grails9CommandExecutorTest extends GrailsTestCase {
     assertEquals(typed("run-tool", "-Dgrails.env=production", "--", "-Dgrails.env=staging"),
                  programArguments("prod run-tool -- -Dgrails.env=staging", document));
     assertEquals("run-tool is known without the commands of the project",
-                 typed("run-tool", "-Dgrails.env=production", "dbm-update"), programArguments("prod run-tool dbm-update", Grails9HelpDocument.EMPTY));
+                 typed("run-tool", "-Dgrails.env=production", "dbm-update"), programArguments("prod run-tool dbm-update", Grails10HelpDocument.EMPTY));
   }
 
   /** The deprecated name of {@code run-tool} still works: it is kept as it is typed, and takes the environment in the same place. */
   public void testTheDeprecatedNameOfRunToolIsKeptAsItIsTyped() throws Exception {
-    Grails9HelpDocument document = webApplication();
+    Grails10HelpDocument document = webApplication();
 
     assertEquals(typed("run-command", "-Dgrails.env=production", "dbm-update"), programArguments("prod run-command dbm-update", document));
     assertEquals(typed("run-command", "-Dgrails.env=staging", "dbm-update"),
@@ -274,7 +274,7 @@ public class Grails9CommandExecutorTest extends GrailsTestCase {
 
   /** A standalone tool, which a build of Grails 9 lists with its own {@code target}, is run by {@code run-tool} in an environment too. */
   public void testAStandaloneToolIsRunInTheEnvironmentByRunTool() throws Exception {
-    Grails9HelpDocument document = webApplication();
+    Grails10HelpDocument document = webApplication();
     assertTrue(document.getCommand("query-tail").isStandalone());
 
     assertEquals(typed("run-tool", "-Dgrails.env=production", "query-tail"), programArguments("prod query-tail", document));
@@ -283,7 +283,7 @@ public class Grails9CommandExecutorTest extends GrailsTestCase {
 
   /** A script runs in the environment of the build, and reads {@code -Dgrails.env} among the arguments after its name. */
   public void testAScriptOfTheApplicationIsGivenTheEnvironmentAfterItsName() throws Exception {
-    Grails9HelpDocument document = withACommandOfTheApplication("seed-data", "script");
+    Grails10HelpDocument document = withACommandOfTheApplication("seed-data", "script");
     assertTrue(document.getCommand("seed-data").isScript());
 
     assertEquals(typed("seed-data", "-Dgrails.env=production", "orders"), programArguments("prod seed-data orders", document));
@@ -304,7 +304,7 @@ public class Grails9CommandExecutorTest extends GrailsTestCase {
   public void testAnEnvironmentIsNotGuessedAtWhenTheCommandsAreNotListed() throws Exception {
     for (String commandLine : List.of("prod dbm-update", "prod war", "-Dgrails.env=staging dbm-update", "test -Dfoo=bar dbm-update")) {
       try {
-        programArguments(commandLine, Grails9HelpDocument.EMPTY);
+        programArguments(commandLine, Grails10HelpDocument.EMPTY);
         fail(commandLine);
       }
       catch (ExecutionException e) {
@@ -315,33 +315,33 @@ public class Grails9CommandExecutorTest extends GrailsTestCase {
       }
     }
     assertEquals("system properties alone stay where they were given before",
-                 typed("dbm-update", "-Dfoo=bar"), programArguments("-Dfoo=bar dbm-update", Grails9HelpDocument.EMPTY));
+                 typed("dbm-update", "-Dfoo=bar"), programArguments("-Dfoo=bar dbm-update", Grails10HelpDocument.EMPTY));
   }
 
   public void testACommandWithNothingInFrontOfItIsRunAsItIsTypedWithoutTheCommandsOfTheProject() throws Exception {
-    Supplier<Grails9HelpDocument> notAsked = () -> {
+    Supplier<Grails10HelpDocument> notAsked = () -> {
       throw new AssertionError("the commands of the project are not needed");
     };
     for (String commandLine : List.of("war", "schema-export --datasource=reports", "dbm-update -Dgrails.env=production",
                                       "gradle build --tests example.BookSpec", "help --json", "run-tool dbm-update",
                                       "prod run-tool dbm-update")) {
-      List<String> arguments = Grails9CommandExecutor.programArguments(MvcCommand.parse(commandLine), OPTIONS, notAsked);
+      List<String> arguments = Grails10CommandExecutor.programArguments(MvcCommand.parse(commandLine), OPTIONS, notAsked);
       if (!commandLine.startsWith("prod")) {
         assertEquals(typed(commandLine.split(" ")), arguments);
       }
     }
     assertEquals("without a command the command line shows its help", OPTIONS,
-                 Grails9CommandExecutor.programArguments(new MvcCommand(), OPTIONS, notAsked));
+                 Grails10CommandExecutor.programArguments(new MvcCommand(), OPTIONS, notAsked));
   }
 
   public void testACommandLineTheImportDidNotResolveIsReported() {
-    Grails3Application grails9 = application("9.0.0-SNAPSHOT", List.of());
+    Grails3Application grails10 = application("9.0.0-SNAPSHOT", List.of());
 
     // the run configuration runs bootRun without the command line
-    assertInstanceOf(GrailsCommandExecutor.getGrailsExecutor(grails9), Grails9CommandExecutor.class);
-    assertTrue(GrailsRunConfigurationType.isRunnable(grails9));
+    assertInstanceOf(GrailsCommandExecutor.getGrailsExecutor(grails10), Grails10CommandExecutor.class);
+    assertTrue(GrailsRunConfigurationType.isRunnable(grails10));
     try {
-      new Grails9CommandExecutor().createJavaParameters(grails9, MvcCommand.parse("create-service Book"));
+      new Grails10CommandExecutor().createJavaParameters(grails10, MvcCommand.parse("create-service Book"));
       fail("a command needs the command line");
     }
     catch (ExecutionException e) {

@@ -25,7 +25,7 @@ import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.util.execution.ParametersListUtil;
 import org.apache.grails.intellij.lib.testFramework.GrailsTestCase;
 import org.apache.grails.intellij.plugin.mvc.MvcCommand;
-import org.apache.grails.intellij.plugin.runner.impl.Grails9RunApp;
+import org.apache.grails.intellij.plugin.runner.impl.Grails10RunApp;
 import org.apache.grails.intellij.plugin.structure.Grails3Application;
 import org.apache.grails.intellij.plugin.structure.GradleGrailsApplications;
 import org.jetbrains.plugins.gradle.util.GradleConstants;
@@ -38,10 +38,10 @@ import java.util.Map;
  * Gradle support of the IDE, with the options of {@code run-app} that have an equivalent given as the command line of
  * Grails 9 gives them to the build.
  */
-public class Grails9RunAppTest extends GrailsTestCase {
+public class Grails10RunAppTest extends GrailsTestCase {
 
   private static List<String> gradleArguments(String commandLine) throws ExecutionException {
-    return Grails9RunApp.gradleArguments(MvcCommand.parse(commandLine));
+    return Grails10RunApp.gradleArguments(MvcCommand.parse(commandLine));
   }
 
   public void testRunAppIsRunInDevelopment() throws ExecutionException {
@@ -104,10 +104,10 @@ public class Grails9RunAppTest extends GrailsTestCase {
 
   public void testTheGradleRunIsBootRunInTheProjectOfTheApplication() throws Exception {
     VirtualFile root = myFixture.getTempDirFixture().findOrCreateDir("shop");
-    Grails3Application grails9 = GradleGrailsApplications.application(getProject(), root, "9.0.0", List.of());
+    Grails3Application grails10 = GradleGrailsApplications.application(getProject(), root, "9.0.0", List.of());
     MvcCommand command = MvcCommand.parse("run-app --port 9090").setEnvVariables(Map.of("SPRING_PROFILES_ACTIVE", "local")).setPassParentEnvs(false);
 
-    ExternalSystemTaskExecutionSettings settings = Grails9RunApp.createSettings(grails9, command, "Grails: shop");
+    ExternalSystemTaskExecutionSettings settings = Grails10RunApp.createSettings(grails10, command, "Grails: shop");
 
     assertEquals(GradleConstants.SYSTEM_ID, settings.getExternalSystemId());
     assertEquals(root.getPath(), settings.getExternalProjectPath());
@@ -128,21 +128,21 @@ public class Grails9RunAppTest extends GrailsTestCase {
     VirtualFile nested = myFixture.getTempDirFixture().findOrCreateDir("shop/apps/store");
 
     assertEquals("the root project, also one with projects below it", ":bootRun",
-                 Grails9RunApp.taskPath(GradleGrailsApplications.applicationAt(getProject(), root, "9.0.0", ":")));
-    assertEquals(":admin:bootRun", Grails9RunApp.taskPath(GradleGrailsApplications.applicationAt(getProject(), child, "9.0.0", ":admin")));
+                 Grails10RunApp.taskPath(GradleGrailsApplications.applicationAt(getProject(), root, "9.0.0", ":")));
+    assertEquals(":admin:bootRun", Grails10RunApp.taskPath(GradleGrailsApplications.applicationAt(getProject(), child, "9.0.0", ":admin")));
     assertEquals(":apps:store:bootRun",
-                 Grails9RunApp.taskPath(GradleGrailsApplications.applicationAt(getProject(), nested, "9.0.0", ":apps:store")));
+                 Grails10RunApp.taskPath(GradleGrailsApplications.applicationAt(getProject(), nested, "9.0.0", ":apps:store")));
     assertEquals("a project the import says no path of", "bootRun",
-                 Grails9RunApp.taskPath(GradleGrailsApplications.application(getProject(), root, "9.0.0", List.of())));
+                 Grails10RunApp.taskPath(GradleGrailsApplications.application(getProject(), root, "9.0.0", List.of())));
     assertEquals("what is no path of a project", "bootRun",
-                 Grails9RunApp.taskPath(GradleGrailsApplications.applicationAt(getProject(), root, "9.0.0", "")));
+                 Grails10RunApp.taskPath(GradleGrailsApplications.applicationAt(getProject(), root, "9.0.0", "")));
 
-    ExternalSystemTaskExecutionSettings ofTheRoot = Grails9RunApp.createSettings(
+    ExternalSystemTaskExecutionSettings ofTheRoot = Grails10RunApp.createSettings(
       GradleGrailsApplications.applicationAt(getProject(), root, "9.0.0", ":"), MvcCommand.parse("run-app"), "Grails: shop");
     assertEquals(root.getPath(), ofTheRoot.getExternalProjectPath());
     assertEquals(List.of(":bootRun"), ofTheRoot.getTaskNames());
 
-    ExternalSystemTaskExecutionSettings ofTheChild = Grails9RunApp.createSettings(
+    ExternalSystemTaskExecutionSettings ofTheChild = Grails10RunApp.createSettings(
       GradleGrailsApplications.applicationAt(getProject(), child, "9.0.0", ":admin"), MvcCommand.parse("prod run-app"), "Grails: admin");
     assertEquals(child.getPath(), ofTheChild.getExternalProjectPath());
     assertEquals(List.of(":admin:bootRun"), ofTheChild.getTaskNames());
@@ -151,9 +151,9 @@ public class Grails9RunAppTest extends GrailsTestCase {
 
   public void testVmOptionsAreRefusedSinceTheyWouldNotReachTheApplication() throws Exception {
     VirtualFile root = myFixture.getTempDirFixture().findOrCreateDir("shop");
-    Grails3Application grails9 = GradleGrailsApplications.application(getProject(), root, "9.0.0", List.of());
+    Grails3Application grails10 = GradleGrailsApplications.application(getProject(), root, "9.0.0", List.of());
     try {
-      Grails9RunApp.createSettings(grails9, MvcCommand.parse("run-app").setVmOptions("-Xmx2g"), "Grails: shop");
+      Grails10RunApp.createSettings(grails10, MvcCommand.parse("run-app").setVmOptions("-Xmx2g"), "Grails: shop");
       fail();
     }
     catch (ExecutionException e) {
@@ -162,8 +162,8 @@ public class Grails9RunAppTest extends GrailsTestCase {
   }
 
   public void testOnlyRunAppIsHandedToGradle() {
-    assertTrue(Grails9RunApp.isRunApp(MvcCommand.parse("prod run-app --port 9090")));
-    assertFalse(Grails9RunApp.isRunApp(MvcCommand.parse("run-command dbm-status")));
-    assertFalse(Grails9RunApp.isRunApp(MvcCommand.parse("test-app")));
+    assertTrue(Grails10RunApp.isRunApp(MvcCommand.parse("prod run-app --port 9090")));
+    assertFalse(Grails10RunApp.isRunApp(MvcCommand.parse("run-command dbm-status")));
+    assertFalse(Grails10RunApp.isRunApp(MvcCommand.parse("test-app")));
   }
 }

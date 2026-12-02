@@ -52,7 +52,7 @@ import com.intellij.util.containers.ContainerUtil;
 import junit.framework.TestCase;
 import org.jetbrains.annotations.Nullable;
 import org.apache.grails.intellij.plugin.runner.GrailsRunConfiguration;
-import org.apache.grails.intellij.plugin.structure.Grails9Projects;
+import org.apache.grails.intellij.plugin.structure.Grails10Projects;
 import org.apache.grails.intellij.plugin.structure.GradleGrailsApplications;
 import org.apache.grails.intellij.plugin.structure.GrailsApplicationManager;
 import org.jetbrains.plugins.groovy.lang.psi.GroovyFile;
@@ -143,11 +143,11 @@ public class GrailsRunConfigurationProducerTest extends GrailsTestCase {
            "test-app unit: package1.T1 -echoOut");
   }
 
-  public void testTheTestsOfAGrails9ProjectAreLeftToGradle() {
+  public void testTheTestsOfAGrails10ProjectAreLeftToGradle() {
     PsiFile test = myFixture.addFileToProject("test/unit/package1/T1Tests.groovy", "package package1; class T1Tests extends junit.framework.TestCase {}");
     VirtualFile root = ModuleRootManager.getInstance(getModule()).getContentRoots()[0];
     GradleGrailsApplications.register(getProject(), root, "9.0.0", List.of("/repo/grails-cli-9.0.0-all.jar"), getTestRootDisposable());
-    TestCase.assertTrue(Grails9Projects.isGrails9OrLater(GrailsApplicationManager.findApplication(test)));
+    TestCase.assertTrue(Grails10Projects.isGrails10OrLater(GrailsApplicationManager.findApplication(test)));
 
     // its command line has no test proxy of the IDE: the Gradle test configurations run the tests
     TestCase.assertNull(getGrailsRunConfiguration(test));

@@ -37,9 +37,9 @@ import com.intellij.util.messages.MessageBusConnection;
 import org.apache.grails.intellij.plugin.config.GrailsCommandLineSettings;
 import org.apache.grails.intellij.plugin.mvc.MvcCommand;
 import org.apache.grails.intellij.plugin.runner.GrailsCommandExecutor;
-import org.apache.grails.intellij.plugin.runner.impl.Grails9CommandExecutor;
+import org.apache.grails.intellij.plugin.runner.impl.Grails10CommandExecutor;
+import org.apache.grails.intellij.plugin.structure.Grails10Projects;
 import org.apache.grails.intellij.plugin.structure.Grails3Application;
-import org.apache.grails.intellij.plugin.structure.Grails9Projects;
 import org.apache.grails.intellij.plugin.structure.GrailsApplication;
 import org.apache.grails.intellij.plugin.structure.GrailsApplicationListener;
 import org.jetbrains.annotations.NotNull;
@@ -68,26 +68,26 @@ import java.util.concurrent.TimeoutException;
  * one of the files the answer depends on ({@link #INPUTS}) has changed, when the class path or version of the command
  * line has, when another command line is chosen, and after the Gradle project is reloaded or the Grails applications
  * are recomputed. A document that could not be had is kept as an empty one until then too, so a broken command line is
- * not started on every keystroke, and the plugin says so once ({@link Grails9CommandLines}). Nothing waits for the
+ * not started on every keystroke, and the plugin says so once ({@link Grails10CommandLines}). Nothing waits for the
  * command line on the event dispatch thread: there the document known so far is answered while a newer one is asked
  * for in the background.
  * <p>
  * Only a command line whose jar answered {@code help --json} with a document the plugin reads is asked
- * ({@link Grails9CommandLineProbe}): one that did not, as a build of Grails 9 from before its command line, would do no
+ * ({@link Grails10CommandLineProbe}): one that did not, as a build of Grails 9 from before its command line, would do no
  * better in the project, and its commands run in the Grails shell when it has one.
  */
 @Service(Service.Level.PROJECT)
-public final class Grails9CommandCatalog implements Disposable {
+public final class Grails10CommandCatalog implements Disposable {
 
-  private static final Logger LOG = Logger.getInstance(Grails9CommandCatalog.class);
+  private static final Logger LOG = Logger.getInstance(Grails10CommandCatalog.class);
 
   private static final int TIMEOUT_MILLIS = 60_000;
 
   /** The files of a project, relative to its root, that the answer of {@code help --json} depends on. */
   static final List<String> INPUTS = List.of(
-    Grails9Projects.RECORD_DIRECTORY + "/" + Grails9Projects.RECORD_FILE,
-    Grails9Projects.RECORD_DIRECTORY + "/forge.lock.yml",
-    Grails9Projects.RECORD_DIRECTORY + "/cache/command-catalog.json",
+    Grails10Projects.RECORD_DIRECTORY + "/" + Grails10Projects.RECORD_FILE,
+    Grails10Projects.RECORD_DIRECTORY + "/forge.lock.yml",
+    Grails10Projects.RECORD_DIRECTORY + "/cache/command-catalog.json",
     "grails-forge-cli.yml",
     "grails-cli.yml",
     "gradle.properties",
@@ -103,14 +103,14 @@ public final class Grails9CommandCatalog implements Disposable {
   }
 
   private record Entry(@NotNull List<Object> inputs,
-                       @NotNull CompletableFuture<Grails9HelpDocument> document,
-                       @NotNull Grails9HelpDocument previous) {
+                       @NotNull CompletableFuture<Grails10HelpDocument> document,
+                       @NotNull Grails10HelpDocument previous) {
   }
 
   private final Map<String, Entry> myEntries = new ConcurrentHashMap<>();
-  private volatile @NotNull Loader myLoader = Grails9CommandCatalog::runHelpJson;
+  private volatile @NotNull Loader myLoader = Grails10CommandCatalog::runHelpJson;
 
-  public Grails9CommandCatalog(@NotNull Project project) {
+  public Grails10CommandCatalog(@NotNull Project project) {
     MessageBusConnection connection = project.getMessageBus().connect(this);
     connection.subscribe(GrailsApplicationListener.TOPIC, (GrailsApplicationListener)this::invalidate);
     connection.subscribe(ProjectDataImportListener.TOPIC, new ProjectDataImportListener() {
@@ -122,8 +122,8 @@ public final class Grails9CommandCatalog implements Disposable {
     connection.subscribe(GrailsCommandLineSettings.Listener.TOPIC, (GrailsCommandLineSettings.Listener)this::invalidate);
   }
 
-  public static @NotNull Grails9CommandCatalog getInstance(@NotNull Project project) {
-    return project.getService(Grails9CommandCatalog.class);
+  public static @NotNull Grails10CommandCatalog getInstance(@NotNull Project project) {
+    return project.getService(Grails10CommandCatalog.class);
   }
 
   @Override
@@ -138,7 +138,7 @@ public final class Grails9CommandCatalog implements Disposable {
 
   /** Asks for the document of {@code application} in the background, unless the one known is up to date. */
   public void prefetch(@NotNull GrailsApplication application) {
-    if (Grails9Projects.isGrails9OrLater(application)) {
+    if (Grails10Projects.isGrails10OrLater(application)) {
       request(application);
     }
   }
@@ -148,8 +148,8 @@ public final class Grails9CommandCatalog implements Disposable {
    * version. Off the event dispatch thread this waits, cancellably, for a document that is being asked for; on it,
    * the one known so far is answered.
    */
-  public @NotNull Grails9HelpDocument getDocument(@NotNull GrailsApplication application) {
-    if (!Grails9Projects.isGrails9OrLater(application)) return Grails9HelpDocument.EMPTY;
+  public @NotNull Grails10HelpDocument getDocument(@NotNull GrailsApplication application) {
+    if (!Grails10Projects.isGrails10OrLater(application)) return Grails10HelpDocument.EMPTY;
     Entry entry = request(application);
     if (entry.document().isDone() || ApplicationManager.getApplication().isDispatchThread()) {
       return entry.document().getNow(entry.previous());
@@ -161,31 +161,31 @@ public final class Grails9CommandCatalog implements Disposable {
     List<Object> inputs = inputs(application);
     return myEntries.compute(application.getRoot().getPath(), (root, known) -> {
       if (known != null && known.inputs().equals(inputs)) return known;
-      Grails9HelpDocument previous = known == null ? Grails9HelpDocument.EMPTY : known.document().getNow(known.previous());
+      Grails10HelpDocument previous = known == null ? Grails10HelpDocument.EMPTY : known.document().getNow(known.previous());
       return new Entry(inputs, load(application), previous);
     });
   }
 
-  private @NotNull CompletableFuture<Grails9HelpDocument> load(@NotNull GrailsApplication application) {
+  private @NotNull CompletableFuture<Grails10HelpDocument> load(@NotNull GrailsApplication application) {
     Loader loader = myLoader;
-    Grails9CommandLines commandLines = Grails9CommandLines.getInstance(application.getProject());
+    Grails10CommandLines commandLines = Grails10CommandLines.getInstance(application.getProject());
     return commandLines.capability(application).thenApplyAsync(answer -> {
-      if (commandLines.runnerOf(application) != Grails9CommandLines.Runner.COMMAND_LINE
-          || answer == null || answer.kind() != Grails9CommandLineProbe.Kind.COMMAND_LINE) {
-        return Grails9HelpDocument.EMPTY;
+      if (commandLines.runnerOf(application) != Grails10CommandLines.Runner.COMMAND_LINE
+          || answer == null || answer.kind() != Grails10CommandLineProbe.Kind.COMMAND_LINE) {
+        return Grails10HelpDocument.EMPTY;
       }
       try {
-        return Grails9HelpDocument.parse(loader.helpJson(application));
+        return Grails10HelpDocument.parse(loader.helpJson(application));
       }
       catch (ExecutionException | IOException | RuntimeException e) {
         LOG.warn("The commands of the Grails project in " + application.getRoot().getPath() + " could not be listed", e);
         commandLines.listingFailed(application, StringUtil.notNullize(e.getMessage(), e.getClass().getSimpleName()));
-        return Grails9HelpDocument.EMPTY;
+        return Grails10HelpDocument.EMPTY;
       }
     }, AppExecutorUtil.getAppExecutorService());
   }
 
-  private static @NotNull Grails9HelpDocument await(@NotNull CompletableFuture<Grails9HelpDocument> document) {
+  private static @NotNull Grails10HelpDocument await(@NotNull CompletableFuture<Grails10HelpDocument> document) {
     while (true) {
       ProgressManager.checkCanceled();
       try {
@@ -199,7 +199,7 @@ public final class Grails9CommandCatalog implements Disposable {
         throw new CancellationException("Interrupted while the commands of a Grails project were listed");
       }
       catch (java.util.concurrent.ExecutionException e) {
-        return Grails9HelpDocument.EMPTY;
+        return Grails10HelpDocument.EMPTY;
       }
     }
   }
@@ -222,7 +222,7 @@ public final class Grails9CommandCatalog implements Disposable {
   }
 
   private static @NotNull String runHelpJson(@NotNull GrailsApplication application) throws ExecutionException {
-    if (!(GrailsCommandExecutor.getGrailsExecutor(application) instanceof Grails9CommandExecutor executor)) {
+    if (!(GrailsCommandExecutor.getGrailsExecutor(application) instanceof Grails10CommandExecutor executor)) {
       throw new ExecutionException("No Grails 9 command line for " + application.getRoot().getPath());
     }
     GeneralCommandLine commandLine = executor.createCommandLine(application, new MvcCommand("help", "--json"));

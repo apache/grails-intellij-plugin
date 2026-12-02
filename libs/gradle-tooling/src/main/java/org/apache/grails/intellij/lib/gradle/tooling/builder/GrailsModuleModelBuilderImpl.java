@@ -71,7 +71,7 @@ public class GrailsModuleModelBuilderImpl extends AbstractModelBuilderService {
     if (version == null || version.isEmpty()) return null;
 
     if (grailsVersionInfo == GrailsVersionInfo.GRAILS_7 && GrailsCommandLine.isUsedBy(version)) {
-      return buildGrails9(project, context, grailsContext, version);
+      return buildGrails10(project, context, grailsContext, version);
     }
 
     // A detached configuration is resolvable from the start. Copying 'implementation' instead is rejected
@@ -98,7 +98,7 @@ public class GrailsModuleModelBuilderImpl extends AbstractModelBuilderService {
    * reported; that neither of the two can be resolved is, once. As for Grails 8, it costs the module only its Grails
    * commands: the Grails run configuration runs {@code bootRun}.
    */
-  private @NotNull GrailsModuleImpl buildGrails9(Project project, ModelBuilderContext context, Context grailsContext, String version) {
+  private @NotNull GrailsModuleImpl buildGrails10(Project project, ModelBuilderContext context, Context grailsContext, String version) {
     String coordinates = GrailsCommandLine.coordinates(version);
     Dependency commandLine = project.getDependencies().create(coordinates);
     if (commandLine instanceof ModuleDependency) {

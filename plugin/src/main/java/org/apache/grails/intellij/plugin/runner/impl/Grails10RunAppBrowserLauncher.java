@@ -28,15 +28,15 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * Opens the browser for a {@code run-app} of a project of Grails 9 that the Gradle support runs
- * ({@link Grails9RunApp}), once the application says where it runs, as the Grails run configuration does for the
- * Grails shell. The Gradle run carries the address in {@link Grails9RunApp#LAUNCH_BROWSER_URL}.
+ * ({@link Grails10RunApp}), once the application says where it runs, as the Grails run configuration does for the
+ * Grails shell. The Gradle run carries the address in {@link Grails10RunApp#LAUNCH_BROWSER_URL}.
  */
-public final class Grails9RunAppBrowserLauncher implements ExecutionListener {
+public final class Grails10RunAppBrowserLauncher implements ExecutionListener {
 
   @Override
   public void processStarted(@NotNull String executorId, @NotNull ExecutionEnvironment env, @NotNull ProcessHandler handler) {
     if (!(env.getRunProfile() instanceof UserDataHolder profile)) return;
-    String url = profile.getUserData(Grails9RunApp.LAUNCH_BROWSER_URL);
+    String url = profile.getUserData(Grails10RunApp.LAUNCH_BROWSER_URL);
     if (url == null) return;
     handler.addProcessListener(GrailsExecutionUtils.getBrowserLaunchListener(handler, url.isEmpty() ? null : url));
   }

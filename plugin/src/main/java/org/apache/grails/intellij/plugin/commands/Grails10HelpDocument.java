@@ -38,13 +38,13 @@ import java.util.Set;
  * the plugin uses and ignores the others, as the document asks of a reader; a document of another {@code format}
  * than {@value #FORMAT} is refused, since its format changes only where a reader of the earlier one would misread it.
  */
-public final class Grails9HelpDocument {
+public final class Grails10HelpDocument {
 
   /** The version of the document this reads. */
   public static final int FORMAT = 1;
 
   /** The document of a directory whose commands are not known. */
-  public static final Grails9HelpDocument EMPTY = new Grails9HelpDocument(false, List.of(), null, null, List.of());
+  public static final Grails10HelpDocument EMPTY = new Grails10HelpDocument(false, List.of(), null, null, List.of());
 
   /** The document is one of another {@code format} than {@value #FORMAT}, which a reader of that one would misread. */
   public static final class OtherFormatException extends IOException {
@@ -143,7 +143,7 @@ public final class Grails9HelpDocument {
   private final @Nullable @Unmodifiable List<String> myOptionNames;
   private final @NotNull @Unmodifiable List<Command> myCommands;
 
-  private Grails9HelpDocument(boolean complete,
+  private Grails10HelpDocument(boolean complete,
                               @NotNull List<String> diagnostics,
                               @Nullable String projectDirectory,
                               @Nullable List<String> optionNames,
@@ -160,7 +160,7 @@ public final class Grails9HelpDocument {
    * @throws OtherFormatException when it is a JSON document whose {@code format} is a number other than {@value #FORMAT}
    * @throws IOException          when it is no JSON document of format {@value #FORMAT}
    */
-  public static @NotNull Grails9HelpDocument parse(@NotNull String json) throws IOException {
+  public static @NotNull Grails10HelpDocument parse(@NotNull String json) throws IOException {
     JsonNode root = MAPPER.readTree(json);
     if (root == null || !root.isObject()) {
       throw new IOException("The output of help --json is no JSON object");
@@ -178,7 +178,7 @@ public final class Grails9HelpDocument {
     }
     JsonNode projectDirectory = root.get("projectDirectory");
     JsonNode options = root.get("options");
-    return new Grails9HelpDocument(root.path("complete").asBoolean(false),
+    return new Grails10HelpDocument(root.path("complete").asBoolean(false),
                                    diagnostics,
                                    projectDirectory != null && projectDirectory.isTextual() ? projectDirectory.textValue() : null,
                                    options != null && options.isArray() ? optionNames(options) : null,

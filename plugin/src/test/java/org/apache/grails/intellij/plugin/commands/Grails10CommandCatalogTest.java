@@ -54,12 +54,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * The commands of a project of Grails 9 are those {@code grails help --json} lists in it. The document is asked for
  * once and kept until it can be out of date, and the event dispatch thread never waits for it. The listing is replaced
- * by a {@link Grails9CommandCatalog.Loader} that answers a recorded document and counts how often it is asked; the jar of
+ * by a {@link Grails10CommandCatalog.Loader} that answers a recorded document and counts how often it is asked; the jar of
  * the command line is a real one that answers as the command line of Grails 9 does ({@link FakeGrailsCommandLines}), since
- * only such a jar is asked for the commands of a project ({@link Grails9CommandLinesTest}). The project is a real
+ * only such a jar is asked for the commands of a project ({@link Grails10CommandLinesTest}). The project is a real
  * directory, since what makes a document out of date is its files.
  */
-public class Grails9CommandCatalogTest extends GrailsTestCase {
+public class Grails10CommandCatalogTest extends GrailsTestCase {
 
   private Path myRootDirectory;
   private Path myJarDirectory;
@@ -67,13 +67,13 @@ public class Grails9CommandCatalogTest extends GrailsTestCase {
   private VirtualFile myRoot;
   private final List<Notification> myNotices = new CopyOnWriteArrayList<>();
   private final AtomicInteger myListings = new AtomicInteger();
-  private volatile Grails9CommandCatalog.Loader myCommandLine;
+  private volatile Grails10CommandCatalog.Loader myCommandLine;
 
   @Override
   protected void setUp() throws Exception {
     super.setUp();
-    myRootDirectory = Files.createTempDirectory("grails9-shop");
-    myJarDirectory = Files.createTempDirectory("grails9-cli");
+    myRootDirectory = Files.createTempDirectory("grails10-shop");
+    myJarDirectory = Files.createTempDirectory("grails10-cli");
     myJars = new FakeGrailsCommandLines(myJarDirectory);
     getProject().getMessageBus().connect(getTestRootDisposable()).subscribe(Notifications.TOPIC, new Notifications() {
       @Override
@@ -83,7 +83,7 @@ public class Grails9CommandCatalogTest extends GrailsTestCase {
     });
     VfsRootAccess.allowRootAccess(getTestRootDisposable(), myRootDirectory.toString());
     myRoot = Objects.requireNonNull(LocalFileSystem.getInstance().refreshAndFindFileByNioFile(myRootDirectory));
-    String recorded = Grails9HelpDocumentTest.recorded("web-app.json");
+    String recorded = Grails10HelpDocumentTest.recorded("web-app.json");
     myCommandLine = application -> recorded;
     catalog().setLoader(application -> {
       myListings.incrementAndGet();
@@ -105,8 +105,8 @@ public class Grails9CommandCatalogTest extends GrailsTestCase {
     }
   }
 
-  private Grails9CommandCatalog catalog() {
-    return Grails9CommandCatalog.getInstance(getProject());
+  private Grails10CommandCatalog catalog() {
+    return Grails10CommandCatalog.getInstance(getProject());
   }
 
   /** An application of {@code grailsVersion}; from Grails 9 on, with a jar of the command line that answers as it does. */
@@ -123,7 +123,7 @@ public class Grails9CommandCatalogTest extends GrailsTestCase {
     return ApplicationManager.getApplication().executeOnPooledThread(callable).get(30, TimeUnit.SECONDS);
   }
 
-  private Grails9HelpDocument document(Grails3Application application) throws Exception {
+  private Grails10HelpDocument document(Grails3Application application) throws Exception {
     return inBackground(() -> catalog().getDocument(application));
   }
 
@@ -136,10 +136,10 @@ public class Grails9CommandCatalogTest extends GrailsTestCase {
   }
 
   public void testCompletionOffersTheCommandsTheCommandLineLists() throws Exception {
-    Grails3Application grails9 = application("9.0.0");
+    Grails3Application grails10 = application("9.0.0");
 
     List<String> variants = inBackground(() -> ContainerUtil.map(
-      GrailsCommandCompletionUtil.collectVariants(grails9, "", 0, ""), LookupElement::getLookupString));
+      GrailsCommandCompletionUtil.collectVariants(grails10, "", 0, ""), LookupElement::getLookupString));
 
     assertTrue(variants.toString(), variants.containsAll(List.of("create-controller", "run-app", "war", "generate-all", "url-mappings-report")));
     assertFalse("a command of the Grails shell that Grails 9 does not have: " + variants, variants.contains("open"));
@@ -151,36 +151,36 @@ public class Grails9CommandCatalogTest extends GrailsTestCase {
     List<String> variants = ContainerUtil.map(GrailsCommandCompletionUtil.collectVariants(grails8, "", 0, ""), LookupElement::getLookupString);
 
     assertTrue(variants.toString(), variants.containsAll(List.of("open", "create-controller", "run-app")));
-    assertSame(Grails9HelpDocument.EMPTY, catalog().getDocument(grails8));
+    assertSame(Grails10HelpDocument.EMPTY, catalog().getDocument(grails8));
     assertEquals("the command line of Grails 9 is not asked about a project of Grails 8", 0, myListings.get());
   }
 
   public void testTheCommandLineIsAskedOnceWhileNothingChanges() throws Exception {
-    Grails3Application grails9 = application("9.0.0");
+    Grails3Application grails10 = application("9.0.0");
 
     for (int i = 0; i < 3; i++) {
-      assertTrue(document(grails9).getCommandNames().contains("create-controller"));
+      assertTrue(document(grails10).getCommandNames().contains("create-controller"));
     }
     assertEquals(1, myListings.get());
   }
 
   public void testItIsAskedAgainWhenTheFilesTheAnswerDependsOnChange() throws Exception {
-    Grails3Application grails9 = application("9.0.0");
-    document(grails9);
+    Grails3Application grails10 = application("9.0.0");
+    document(grails10);
 
     touch(".grails/cache/command-catalog.json", "{}");
-    document(grails9);
+    document(grails10);
     assertEquals("after grailsCommandCatalog listed the commands of the application again", 2, myListings.get());
 
     touch("src/main/scripts/load.groovy", "");
-    document(grails9);
+    document(grails10);
     assertEquals("after a script was added", 3, myListings.get());
 
     touch(".grails/project.yml", "format: 1\n");
-    document(grails9);
+    document(grails10);
     assertEquals("after the record of the project changed", 4, myListings.get());
 
-    document(grails9);
+    document(grails10);
     assertEquals(4, myListings.get());
   }
 
@@ -191,15 +191,15 @@ public class Grails9CommandCatalogTest extends GrailsTestCase {
   }
 
   public void testItIsAskedAgainAfterTheProjectIsReloaded() throws Exception {
-    Grails3Application grails9 = application("9.0.0");
-    document(grails9);
+    Grails3Application grails10 = application("9.0.0");
+    document(grails10);
 
     getProject().getMessageBus().syncPublisher(ProjectDataImportListener.TOPIC).onImportFinished(myRoot.getPath());
-    document(grails9);
+    document(grails10);
     assertEquals(2, myListings.get());
 
     getProject().getMessageBus().syncPublisher(GrailsApplicationListener.TOPIC).applicationsRecomputed();
-    document(grails9);
+    document(grails10);
     assertEquals(3, myListings.get());
   }
 
@@ -207,14 +207,14 @@ public class Grails9CommandCatalogTest extends GrailsTestCase {
     myCommandLine = application -> {
       throw new ExecutionException("grails help --json ended with exit code 1");
     };
-    Grails3Application grails9 = application("9.0.0");
+    Grails3Application grails10 = application("9.0.0");
 
-    assertSame(Grails9HelpDocument.EMPTY, document(grails9));
-    assertSame(Grails9HelpDocument.EMPTY, document(grails9));
+    assertSame(Grails10HelpDocument.EMPTY, document(grails10));
+    assertSame(Grails10HelpDocument.EMPTY, document(grails10));
     assertEquals("a broken command line is not started on every keystroke", 1, myListings.get());
 
     touch(".grails/cache/command-catalog.json", "{}");
-    assertSame(Grails9HelpDocument.EMPTY, document(grails9));
+    assertSame(Grails10HelpDocument.EMPTY, document(grails10));
     assertEquals(2, myListings.get());
     assertEquals("the plugin says once that the commands are not completed, not after every listing", 1, myNotices.size());
     assertTrue(myNotices.get(0).getContent(), myNotices.get(0).getContent().contains("exit code 1"));
@@ -222,35 +222,35 @@ public class Grails9CommandCatalogTest extends GrailsTestCase {
 
   public void testADocumentOfAnotherFormatInTheProjectIsNotRead() throws Exception {
     myCommandLine = application -> FakeGrailsCommandLines.FORMAT_2;
-    Grails3Application grails9 = application("9.0.0");
+    Grails3Application grails10 = application("9.0.0");
 
-    assertSame(Grails9HelpDocument.EMPTY, document(grails9));
+    assertSame(Grails10HelpDocument.EMPTY, document(grails10));
     assertEquals(1, myNotices.size());
     assertTrue(myNotices.get(0).getContent(), myNotices.get(0).getContent().contains("format 2"));
   }
 
   public void testAnotherChoiceOfTheCommandLineAsksAgain() throws Exception {
-    Grails3Application grails9 = application("9.0.0");
-    document(grails9);
+    Grails3Application grails10 = application("9.0.0");
+    document(grails10);
 
     GrailsCommandLineSettings settings = GrailsCommandLineSettings.getInstance(getProject());
     settings.setChoice(GrailsCommandLineSettings.Choice.SHELL);
     try {
-      assertSame("the commands of the shell are not those of the command line", Grails9HelpDocument.EMPTY, document(grails9));
+      assertSame("the commands of the shell are not those of the command line", Grails10HelpDocument.EMPTY, document(grails10));
     }
     finally {
       settings.setChoice(GrailsCommandLineSettings.Choice.AUTOMATIC);
     }
-    assertTrue(document(grails9).getCommandNames().contains("create-controller"));
+    assertTrue(document(grails10).getCommandNames().contains("create-controller"));
     assertEquals(2, myListings.get());
   }
 
   public void testTheEventDispatchThreadDoesNotWait() throws Exception {
-    Grails3Application grails9 = application("9.0.0");
-    Grails9HelpDocument first = document(grails9);
+    Grails3Application grails10 = application("9.0.0");
+    Grails10HelpDocument first = document(grails10);
 
     CountDownLatch release = new CountDownLatch(1);
-    String recorded = Grails9HelpDocumentTest.recorded("web-app-commands-not-listed.json");
+    String recorded = Grails10HelpDocumentTest.recorded("web-app-commands-not-listed.json");
     myCommandLine = application -> {
       try {
         release.await(30, TimeUnit.SECONDS);
@@ -263,20 +263,20 @@ public class Grails9CommandCatalogTest extends GrailsTestCase {
     touch(".grails/cache/command-catalog.json", "{}");
 
     assertTrue(ApplicationManager.getApplication().isDispatchThread());
-    assertSame("while the command line runs, the document known so far is answered", first, catalog().getDocument(grails9));
+    assertSame("while the command line runs, the document known so far is answered", first, catalog().getDocument(grails10));
 
     release.countDown();
-    Grails9HelpDocument second = document(grails9);
+    Grails10HelpDocument second = document(grails10);
     assertFalse(second.isComplete());
-    assertSame(second, catalog().getDocument(grails9));
+    assertSame(second, catalog().getDocument(grails10));
     assertEquals(2, myListings.get());
   }
 
   public void testPrefetchAsksInTheBackground() throws Exception {
-    Grails3Application grails9 = application("9.0.0");
+    Grails3Application grails10 = application("9.0.0");
 
-    catalog().prefetch(grails9);
-    document(grails9);
+    catalog().prefetch(grails10);
+    document(grails10);
     assertEquals(1, myListings.get());
 
     catalog().prefetch(application("8.1.2"));

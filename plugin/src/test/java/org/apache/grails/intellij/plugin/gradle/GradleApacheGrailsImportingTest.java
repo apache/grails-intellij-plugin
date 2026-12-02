@@ -32,17 +32,17 @@ import junit.framework.TestCase;
 import kotlin.Unit;
 import org.apache.grails.intellij.lib.gradle.tooling.builder.GrailsModuleModelBuilderImpl;
 import org.apache.grails.intellij.lib.testFramework.UltimateOnlyTest;
-import org.apache.grails.intellij.plugin.commands.Grails9CommandLineProbe;
-import org.apache.grails.intellij.plugin.commands.Grails9CommandLines;
+import org.apache.grails.intellij.plugin.commands.Grails10CommandLineProbe;
+import org.apache.grails.intellij.plugin.commands.Grails10CommandLines;
 import org.apache.grails.intellij.plugin.config.GrailsFramework;
 import org.apache.grails.intellij.plugin.mvc.MvcCommand;
 import org.apache.grails.intellij.plugin.runner.GrailsCommandExecutor;
 import org.apache.grails.intellij.plugin.runner.GrailsRunConfigurationType;
+import org.apache.grails.intellij.plugin.runner.impl.Grails10CommandExecutor;
+import org.apache.grails.intellij.plugin.runner.impl.Grails10RunApp;
 import org.apache.grails.intellij.plugin.runner.impl.Grails3GradleCommandExecutor;
-import org.apache.grails.intellij.plugin.runner.impl.Grails9CommandExecutor;
-import org.apache.grails.intellij.plugin.runner.impl.Grails9RunApp;
+import org.apache.grails.intellij.plugin.structure.Grails10Projects;
 import org.apache.grails.intellij.plugin.structure.Grails3Application;
-import org.apache.grails.intellij.plugin.structure.Grails9Projects;
 import org.apache.grails.intellij.plugin.structure.GrailsApplication;
 import org.apache.grails.intellij.plugin.structure.GrailsApplicationProvider;
 import org.jetbrains.plugins.gradle.importing.GradleImportingTestCase;
@@ -73,7 +73,7 @@ public class GradleApacheGrailsImportingTest extends GradleImportingTestCase {
   }
 
   /**
-   * A version of Grails 9 that is never published, so that only the file repository of {@link #createGrails9Repository}
+   * A version of Grails 9 that is never published, so that only the file repository of {@link #createGrails10Repository}
    * has its command line, and Maven Central never answers for it.
    */
   private static final String GRAILS_9_VERSION = "9.0.0-intellij-test";
@@ -120,11 +120,11 @@ public class GradleApacheGrailsImportingTest extends GradleImportingTestCase {
    * shell of the version is not there is the rule for Grails 9, and is not reported.
    */
   @Test
-  public void importGrails9ProjectResolvesTheCommandLine() throws Exception {
+  public void importGrails10ProjectResolvesTheCommandLine() throws Exception {
     BuildViewTestFixture buildView = new BuildViewTestFixture(getMyProject());
     buildView.setUp();
     try {
-      importGrailsProject(GRAILS_9_VERSION, createGrails9Repository(true, false));
+      importGrailsProject(GRAILS_9_VERSION, createGrails10Repository(true, false));
 
       assertGrailsModule(getModule("project"), GRAILS_9_VERSION, "org.apache.grails.gradle.grails-web", false);
       List<String> classPath = grailsModuleData(getModule("project")).getCommandLineUrls();
@@ -133,11 +133,11 @@ public class GradleApacheGrailsImportingTest extends GradleImportingTestCase {
       TestCase.assertTrue(classPath.get(0), classPath.get(0).endsWith("grails-cli-" + GRAILS_9_VERSION + "-all.jar"));
 
       GrailsApplication application = createApplication();
-      TestCase.assertTrue(Grails9Projects.isGrails9OrLater(application));
-      TestCase.assertTrue(ReadAction.compute(() -> GrailsCommandExecutor.getGrailsExecutor(application) instanceof Grails9CommandExecutor));
+      TestCase.assertTrue(Grails10Projects.isGrails10OrLater(application));
+      TestCase.assertTrue(ReadAction.compute(() -> GrailsCommandExecutor.getGrailsExecutor(application) instanceof Grails10CommandExecutor));
       TestCase.assertEquals("the path the import gives the root project of the build", ":", ((Grails3Application)application).getGradlePath());
       TestCase.assertEquals("run-app is the task of this project and of none below it", List.of(":bootRun"),
-                            Grails9RunApp.createSettings(application, MvcCommand.parse("run-app"), "Grails: project").getTaskNames());
+                            Grails10RunApp.createSettings(application, MvcCommand.parse("run-app"), "Grails: project").getTaskNames());
       buildView.assertSyncViewTreeEquals(tree -> {
         TestCase.assertFalse(tree, tree.contains(GrailsModuleModelBuilderImpl.COMMAND_LINE_NOT_RESOLVED_TITLE));
         TestCase.assertFalse(tree, tree.contains(GrailsModuleModelBuilderImpl.SHELL_NOT_RESOLVED_TITLE));
@@ -155,8 +155,8 @@ public class GradleApacheGrailsImportingTest extends GradleImportingTestCase {
    * The stand-in jar of the command line here is no jar at all, so it answers nothing.
    */
   @Test
-  public void importGrails9ProjectFallsBackToTheShellOfAnEarlierBuild() throws Exception {
-    importGrailsProject(GRAILS_9_VERSION, createGrails9Repository(true, true));
+  public void importGrails10ProjectFallsBackToTheShellOfAnEarlierBuild() throws Exception {
+    importGrailsProject(GRAILS_9_VERSION, createGrails10Repository(true, true));
 
     GrailsModuleData data = grailsModuleData(getModule("project"));
     TestCase.assertEquals(data.getCommandLineUrls().toString(), 1, data.getCommandLineUrls().size());
@@ -164,19 +164,19 @@ public class GradleApacheGrailsImportingTest extends GradleImportingTestCase {
     TestCase.assertTrue(data.getShellUrls().get(0), data.getShellUrls().get(0).endsWith("grails-shell-cli-" + GRAILS_9_VERSION + ".jar"));
 
     GrailsApplication application = createApplication();
-    Grails9CommandLineProbe.Result answer =
-      Grails9CommandLines.getInstance(getMyProject()).capability(application).get(60, TimeUnit.SECONDS);
-    TestCase.assertEquals(answer.detail(), Grails9CommandLineProbe.Kind.NO_DOCUMENT, answer.kind());
+    Grails10CommandLineProbe.Result answer =
+      Grails10CommandLines.getInstance(getMyProject()).capability(application).get(60, TimeUnit.SECONDS);
+    TestCase.assertEquals(answer.detail(), Grails10CommandLineProbe.Kind.NO_DOCUMENT, answer.kind());
     TestCase.assertTrue(ReadAction.compute(() -> GrailsCommandExecutor.getGrailsExecutor(application) instanceof Grails3GradleCommandExecutor));
     TestCase.assertTrue(ReadAction.compute(() -> GrailsRunConfigurationType.isRunnable(application)));
   }
 
   @Test
-  public void importGrails9ProjectWithUnresolvableCommandLine() throws Exception {
+  public void importGrails10ProjectWithUnresolvableCommandLine() throws Exception {
     BuildViewTestFixture buildView = new BuildViewTestFixture(getMyProject());
     buildView.setUp();
     try {
-      importGrailsProject(GRAILS_9_VERSION, createGrails9Repository(false, false));
+      importGrailsProject(GRAILS_9_VERSION, createGrails10Repository(false, false));
 
       assertGrailsModule(getModule("project"), GRAILS_9_VERSION, "org.apache.grails.gradle.grails-web", false);
       // the Grails run configuration runs bootRun, which needs no command line
@@ -201,7 +201,7 @@ public class GradleApacheGrailsImportingTest extends GradleImportingTestCase {
    *
    * @return the declaration of the repository, for the {@code repositories} block of the build
    */
-  private String createGrails9Repository(boolean withCommandLine, boolean withShell) throws IOException {
+  private String createGrails10Repository(boolean withCommandLine, boolean withShell) throws IOException {
     String bom = "fixture-repo/org/apache/grails/grails-bom/" + GRAILS_9_VERSION + "/grails-bom-" + GRAILS_9_VERSION;
     createProjectSubFile(bom + ".pom", pom("grails-bom", "<packaging>pom</packaging>"));
     if (withCommandLine) {

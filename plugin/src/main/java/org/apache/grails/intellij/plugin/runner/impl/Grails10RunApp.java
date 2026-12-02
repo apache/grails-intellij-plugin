@@ -33,8 +33,8 @@ import com.intellij.util.execution.ParametersListUtil;
 import org.apache.grails.intellij.plugin.GrailsBundle;
 import org.apache.grails.intellij.plugin.mvc.MvcCommand;
 import org.apache.grails.intellij.plugin.runner.GrailsRunConfiguration;
+import org.apache.grails.intellij.plugin.structure.Grails10Projects;
 import org.apache.grails.intellij.plugin.structure.Grails3Application;
-import org.apache.grails.intellij.plugin.structure.Grails9Projects;
 import org.apache.grails.intellij.plugin.structure.GrailsApplication;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -61,7 +61,7 @@ import java.util.Map;
  * The options of {@code run-app} that {@code bootRun} has an equivalent for are given to it as the command line
  * gives them; the others are refused before anything runs.
  */
-public final class Grails9RunApp {
+public final class Grails10RunApp {
 
   public static final String COMMAND = "run-app";
 
@@ -75,7 +75,7 @@ public final class Grails9RunApp {
 
   private static final Map<String, String> ENVIRONMENTS = Map.of("dev", "development", "prod", "production", "test", "test");
 
-  private Grails9RunApp() {
+  private Grails10RunApp() {
   }
 
   public static boolean isRunApp(@NotNull MvcCommand command) {
@@ -88,7 +88,7 @@ public final class Grails9RunApp {
    * {@code bootRun} needs neither the command line of Grails 9 nor the Grails shell
    */
   public static boolean runsAsBootRun(@NotNull GrailsApplication application, @NotNull MvcCommand command) {
-    return isRunApp(command) && Grails9Projects.isGrails9OrLater(application);
+    return isRunApp(command) && Grails10Projects.isGrails10OrLater(application);
   }
 
   /**
@@ -111,7 +111,7 @@ public final class Grails9RunApp {
                                                                             @NotNull MvcCommand command,
                                                                             @NotNull String name) throws ExecutionException {
     if (!StringUtil.isEmptyOrSpaces(command.getVmOptions())) {
-      throw new ExecutionException(GrailsBundle.message("dialog.message.grails9.run.app.vm.options", command.getVmOptions()));
+      throw new ExecutionException(GrailsBundle.message("dialog.message.grails10.run.app.vm.options", command.getVmOptions()));
     }
     ExternalSystemTaskExecutionSettings settings = new ExternalSystemTaskExecutionSettings();
     settings.setExternalSystemIdString(GradleConstants.SYSTEM_ID.getId());
@@ -174,7 +174,7 @@ public final class Grails9RunApp {
         continue;
       }
       if (!word.startsWith("-")) {
-        throw new ExecutionException(GrailsBundle.message("dialog.message.grails9.run.app.argument", word));
+        throw new ExecutionException(GrailsBundle.message("dialog.message.grails10.run.app.argument", word));
       }
       String option = StringUtil.trimStart(StringUtil.trimStart(word, "-"), "-");
       String value = null;
@@ -187,7 +187,7 @@ public final class Grails9RunApp {
         case "port", "host" -> {
           if (value == null) {
             if (i + 1 >= words.size()) {
-              throw new ExecutionException(GrailsBundle.message("dialog.message.grails9.run.app.option.value", word));
+              throw new ExecutionException(GrailsBundle.message("dialog.message.grails10.run.app.option.value", word));
             }
             value = words.get(++i);
           }
@@ -196,7 +196,7 @@ public final class Grails9RunApp {
         case "debug-jvm" -> {
           // the Debug action of the IDE attaches to the application on a port of its own
         }
-        default -> throw new ExecutionException(GrailsBundle.message("dialog.message.grails9.run.app.option", word));
+        default -> throw new ExecutionException(GrailsBundle.message("dialog.message.grails10.run.app.option", word));
       }
     }
     if (!environmentNamed) {

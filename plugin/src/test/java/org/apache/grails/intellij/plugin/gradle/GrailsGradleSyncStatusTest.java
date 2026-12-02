@@ -103,7 +103,7 @@ public class GrailsGradleSyncStatusTest extends GrailsTestCase {
     assertEmpty("a successful import clears the indicator", status().findBlockedGrailsRoots());
   }
 
-  public void testTheRecordOfAGrails9ProjectMarksItsRootToo() {
+  public void testTheRecordOfAGrails10ProjectMarksItsRootToo() {
     VirtualFile recordOnly = myFixture.addFileToProject("generated/.grails/project.yml", "format: 1\n").getVirtualFile().getParent().getParent();
     VirtualFile both = createGrailsAppUnder("shop");
     myFixture.addFileToProject("shop/.grails/project.yml", "format: 1\n");

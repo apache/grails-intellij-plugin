@@ -30,14 +30,14 @@ import com.intellij.openapi.vfs.VfsUtilCore;
 import com.intellij.util.containers.ContainerUtil;
 import org.apache.grails.intellij.lib.gradle.tooling.builder.GrailsCommandLine;
 import org.apache.grails.intellij.plugin.GrailsBundle;
-import org.apache.grails.intellij.plugin.commands.Grails9CommandCatalog;
-import org.apache.grails.intellij.plugin.commands.Grails9CommandLines;
-import org.apache.grails.intellij.plugin.commands.Grails9HelpDocument;
+import org.apache.grails.intellij.plugin.commands.Grails10CommandCatalog;
+import org.apache.grails.intellij.plugin.commands.Grails10CommandLines;
+import org.apache.grails.intellij.plugin.commands.Grails10HelpDocument;
 import org.apache.grails.intellij.plugin.mvc.MvcCommand;
 import org.apache.grails.intellij.plugin.runner.GrailsCommandLineExecutor;
 import org.apache.grails.intellij.plugin.runner.GrailsRunConfiguration;
+import org.apache.grails.intellij.plugin.structure.Grails10Projects;
 import org.apache.grails.intellij.plugin.structure.Grails3Application;
-import org.apache.grails.intellij.plugin.structure.Grails9Projects;
 import org.apache.grails.intellij.plugin.structure.GrailsApplication;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -61,7 +61,7 @@ import static org.apache.grails.intellij.plugin.runner.util.GrailsExecutionUtils
  * {@code org.apache.grails:grails-cli}, which the Gradle import resolves, with
  * {@code --plain-output --non-interactive}, of those two the ones the command line lists as its options: the console
  * of the IDE is no terminal, and nothing there answers a question. A build of Grails 9 from before that command line
- * has the shell, and its commands run there ({@link Grails9CommandLines}). The class started is the one the
+ * has the shell, and its commands run there ({@link Grails10CommandLines}). The class started is the one the
  * {@code Main-Class} attribute of the jar's manifest names, as the Grails wrapper starts it ({@link #mainClass(List)}).
  * The commands that build the project start its Gradle wrapper from there, as they do on a command line (upgrade notes
  * 37, 43 and 51 of the Grails guide).
@@ -70,11 +70,11 @@ import static org.apache.grails.intellij.plugin.runner.util.GrailsExecutionUtils
  * <p>
  * {@code run-app} of a Grails run configuration is the exception, for every project of Grails 9 and later whatever
  * runs its commands: it runs the Gradle task {@code bootRun} through the Gradle support of the IDE
- * ({@link Grails9RunApp}), which debugs and stops the application the way it does every Gradle task.
+ * ({@link Grails10RunApp}), which debugs and stops the application the way it does every Gradle task.
  */
-public final class Grails9CommandExecutor extends GrailsCommandLineExecutor {
+public final class Grails10CommandExecutor extends GrailsCommandLineExecutor {
 
-  private static final Logger LOG = Logger.getInstance(Grails9CommandExecutor.class);
+  private static final Logger LOG = Logger.getInstance(Grails10CommandExecutor.class);
 
   /** The option that has the command line write plain text for a program to read. */
   public static final String PLAIN_OUTPUT = "--plain-output";
@@ -93,17 +93,17 @@ public final class Grails9CommandExecutor extends GrailsCommandLineExecutor {
   private static final Map<String, String> ENVIRONMENTS = Map.of("dev", "development", "prod", "production", "test", "test");
 
   /**
-   * For a project of Grails 9 and later whose commands run in the command line of Grails 9 ({@link Grails9CommandLines}):
+   * For a project of Grails 9 and later whose commands run in the command line of Grails 9 ({@link Grails10CommandLines}):
    * one whose jar answers as that command line does, or for which it is chosen, or which has no Grails shell to fall back to.
    */
   @Override
   public boolean isApplicable(@NotNull GrailsApplication grailsApplication) {
-    return Grails9Projects.isGrails9OrLater(grailsApplication) && Grails9CommandLines.runsCommandLine(grailsApplication);
+    return Grails10Projects.isGrails10OrLater(grailsApplication) && Grails10CommandLines.runsCommandLine(grailsApplication);
   }
 
   /**
    * Neither the test proxy nor the debug agent of the Grails shell applies: the command runs as it is typed. {@code run-app}
-   * does not come here: the Grails run configuration runs it as the Gradle task {@code bootRun} ({@link Grails9RunApp}).
+   * does not come here: the Grails run configuration runs it as the Gradle task {@code bootRun} ({@link Grails10RunApp}).
    */
   @Override
   public @Nullable RunProfileState getState(@NotNull GrailsRunConfiguration configuration,
@@ -115,13 +115,13 @@ public final class Grails9CommandExecutor extends GrailsCommandLineExecutor {
   @Override
   public @NotNull JavaParameters createJavaParameters(@NotNull GrailsApplication grailsApplication,
                                                       @NotNull MvcCommand command) throws ExecutionException {
-    if (!(grailsApplication instanceof Grails3Application grails9)) {
+    if (!(grailsApplication instanceof Grails3Application grails10)) {
       throw new ExecutionException(GrailsBundle.message("dialog.message.cannot.execute.grails.command", grailsApplication.getRoot().getPath()));
     }
-    List<String> classPath = grails9.getGradleData().getCommandLineUrls();
+    List<String> classPath = grails10.getGradleData().getCommandLineUrls();
     if (classPath.isEmpty()) {
       throw new ExecutionException(GrailsBundle.message("dialog.message.grails.command.line.not.resolved",
-                                                        GrailsCommandLine.coordinates(grails9.getGradleData().getGrailsVersion())));
+                                                        GrailsCommandLine.coordinates(grails10.getGradleData().getGrailsVersion())));
     }
 
     JavaParameters params = new JavaParameters();
@@ -133,8 +133,8 @@ public final class Grails9CommandExecutor extends GrailsCommandLineExecutor {
     params.getClassPath().addAll(classPath);
     params.setMainClass(mainClass(classPath));
     params.getProgramParametersList().addAll(
-      programArguments(command, Grails9CommandLines.getInstance(grailsApplication.getProject()).globalOptions(grailsApplication),
-                       () -> Grails9CommandCatalog.getInstance(grailsApplication.getProject()).getDocument(grailsApplication)));
+      programArguments(command, Grails10CommandLines.getInstance(grailsApplication.getProject()).globalOptions(grailsApplication),
+                       () -> Grails10CommandCatalog.getInstance(grailsApplication.getProject()).getDocument(grailsApplication)));
     params.setWorkingDirectory(VfsUtilCore.virtualToIoFile(grailsApplication.getRoot()));
     params.setDefaultCharset(grailsApplication.getProject());
     params.setUseClasspathJar(true);
@@ -166,7 +166,7 @@ public final class Grails9CommandExecutor extends GrailsCommandLineExecutor {
    * The arguments of the command line for {@code command}.
    * <p>
    * The options of the command line itself come first: {@code globalOptions}, those of {@code --plain-output} and
-   * {@code --non-interactive} the command line lists as its own ({@link Grails9CommandLines#globalOptions}). A command
+   * {@code --non-interactive} the command line lists as its own ({@link Grails10CommandLines#globalOptions}). A command
    * line of the Grails shell named the environment ({@code prod war}) and system properties ({@code -Dname=value
    * run-app}) in front of the command. The command line of Grails 9 refuses both there (upgrade note 43), and where it
    * takes them depends on the command ("The Environment and System Properties" in the chapter "The Command Line" of
@@ -195,7 +195,7 @@ public final class Grails9CommandExecutor extends GrailsCommandLineExecutor {
    */
   public static @NotNull List<String> programArguments(@NotNull MvcCommand command,
                                                        @NotNull List<String> globalOptions,
-                                                       @NotNull Supplier<Grails9HelpDocument> document) throws ExecutionException {
+                                                       @NotNull Supplier<Grails10HelpDocument> document) throws ExecutionException {
     List<String> arguments = new ArrayList<>(globalOptions);
     String name = command.getCommand();
     List<String> properties = command.getProperties();
@@ -219,14 +219,14 @@ public final class Grails9CommandExecutor extends GrailsCommandLineExecutor {
     }
     boolean afterTheName = true;
     if (environment != null || !properties.isEmpty()) {
-      Grails9HelpDocument listed = document.get();
+      Grails10HelpDocument listed = document.get();
       if (!listed.getCommands().isEmpty()) {
-        Grails9HelpDocument.Command known = listed.getCommand(name);
+        Grails10HelpDocument.Command known = listed.getCommand(name);
         afterTheName = known != null && (known.isBuiltIn() || known.isScript());
       }
       else if (environment != null || namesEnvironment(properties)) {
         String named = environment != null ? environment : ContainerUtil.findLast(properties, property -> namesEnvironment(property));
-        throw new ExecutionException(GrailsBundle.message("dialog.message.grails9.environment.commands.not.listed", name, named));
+        throw new ExecutionException(GrailsBundle.message("dialog.message.grails10.environment.commands.not.listed", name, named));
       }
     }
     if (afterTheName) {

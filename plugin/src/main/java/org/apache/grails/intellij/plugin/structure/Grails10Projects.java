@@ -38,7 +38,7 @@ import org.jetbrains.annotations.Nullable;
  * {@code grails-app} does, but does not make it a project of Grails 9: {@code grails project migrate} writes
  * it for an application that is still on Grails 7 or 8.
  */
-public final class Grails9Projects {
+public final class Grails10Projects {
 
   /** The directory of the record of a project that Grails 9 generated. */
   public static final String RECORD_DIRECTORY = ".grails";
@@ -46,14 +46,14 @@ public final class Grails9Projects {
   /** The file of that record that names the type, package and features of the project. */
   public static final String RECORD_FILE = "project.yml";
 
-  private Grails9Projects() {
+  private Grails10Projects() {
   }
 
   /**
    * @return whether the application is on Grails 9 or later, by the {@code grailsVersion} of its Gradle model
    */
   @Contract("null -> false")
-  public static boolean isGrails9OrLater(@Nullable GrailsApplication application) {
+  public static boolean isGrails10OrLater(@Nullable GrailsApplication application) {
     return application instanceof Grails3Application grails3
            && GrailsCommandLine.isUsedBy(grails3.getGradleData().getGrailsVersion());
   }

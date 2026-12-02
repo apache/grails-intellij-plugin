@@ -33,9 +33,9 @@ import org.apache.grails.intellij.plugin.config.GrailsCommandLineSettings;
 import org.apache.grails.intellij.plugin.mvc.MvcCommand;
 import org.apache.grails.intellij.plugin.runner.GrailsCommandExecutor;
 import org.apache.grails.intellij.plugin.runner.GrailsRunConfigurationType;
+import org.apache.grails.intellij.plugin.runner.impl.Grails10CommandExecutor;
+import org.apache.grails.intellij.plugin.runner.impl.Grails10RunApp;
 import org.apache.grails.intellij.plugin.runner.impl.Grails3GradleCommandExecutor;
-import org.apache.grails.intellij.plugin.runner.impl.Grails9CommandExecutor;
-import org.apache.grails.intellij.plugin.runner.impl.Grails9RunApp;
 import org.apache.grails.intellij.plugin.structure.Grails3Application;
 import org.apache.grails.intellij.plugin.structure.GradleGrailsApplications;
 import org.jetbrains.annotations.NotNull;
@@ -53,9 +53,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  * {@code org.apache.grails:grails-cli} that the Gradle import resolved, not from the version alone: every build of
  * Grails 9 from before its command line has a jar of that name whose start class hands the command to the Grails shell.
  * The jars here are real ones, started as the plugin starts the command line ({@link FakeGrailsCommandLines}); the listing
- * of the commands of a project is replaced by a recorded document, which the tests of {@link Grails9CommandCatalog} cover.
+ * of the commands of a project is replaced by a recorded document, which the tests of {@link Grails10CommandCatalog} cover.
  */
-public class Grails9CommandLinesTest extends GrailsTestCase {
+public class Grails10CommandLinesTest extends GrailsTestCase {
 
   private static final String SHELL_JAR = "/repo/org/apache/grails/grails-shell-cli/9.0.0-SNAPSHOT/grails-shell-cli-9.0.0-SNAPSHOT.jar";
 
@@ -70,15 +70,15 @@ public class Grails9CommandLinesTest extends GrailsTestCase {
     myDirectory = Files.createTempDirectory("grails-cli-jars");
     myJars = new FakeGrailsCommandLines(myDirectory);
     // long enough for a JVM to start on a busy machine, short enough that a jar asked without GRAILS_PREFERRED_SHELL fails the test quickly
-    Grails9CommandLineProbe.getInstance().setTimeout(20_000, getTestRootDisposable());
+    Grails10CommandLineProbe.getInstance().setTimeout(20_000, getTestRootDisposable());
     getProject().getMessageBus().connect(getTestRootDisposable()).subscribe(Notifications.TOPIC, new Notifications() {
       @Override
       public void notify(@NotNull Notification notification) {
         if ("Grails command line".equals(notification.getGroupId())) myNotices.add(notification);
       }
     });
-    String recorded = Grails9HelpDocumentTest.recorded("web-app.json");
-    Grails9CommandCatalog.getInstance(getProject()).setLoader(application -> {
+    String recorded = Grails10HelpDocumentTest.recorded("web-app.json");
+    Grails10CommandCatalog.getInstance(getProject()).setLoader(application -> {
       myListings.incrementAndGet();
       return recorded;
     }, getTestRootDisposable());
@@ -108,11 +108,11 @@ public class Grails9CommandLinesTest extends GrailsTestCase {
     return application("shop", "9.0.0-SNAPSHOT", commandLine, shell);
   }
 
-  private Grails9CommandLines commandLines() {
-    return Grails9CommandLines.getInstance(getProject());
+  private Grails10CommandLines commandLines() {
+    return Grails10CommandLines.getInstance(getProject());
   }
 
-  private Grails9CommandLineProbe.Result capability(Grails3Application application) throws Exception {
+  private Grails10CommandLineProbe.Result capability(Grails3Application application) throws Exception {
     return commandLines().capability(application).get(60, TimeUnit.SECONDS);
   }
 
@@ -136,22 +136,22 @@ public class Grails9CommandLinesTest extends GrailsTestCase {
   }
 
   private static List<String> programArguments(Grails3Application application, String commandLine) throws ExecutionException {
-    return new Grails9CommandExecutor().createJavaParameters(application, MvcCommand.parse(commandLine))
+    return new Grails10CommandExecutor().createJavaParameters(application, MvcCommand.parse(commandLine))
       .getProgramParametersList().getList();
   }
 
   public void testAJarThatAnswersTheFormatThePluginReadsIsTheCommandLine() throws Exception {
     Path jar = myJars.answering("grails-cli-9.0.0-SNAPSHOT-all.jar", FakeGrailsCommandLines.FORMAT_1);
-    Grails3Application grails9 = application(jar, List.of(SHELL_JAR));
+    Grails3Application grails10 = application(jar, List.of(SHELL_JAR));
 
-    Grails9CommandLineProbe.Result result = capability(grails9);
+    Grails10CommandLineProbe.Result result = capability(grails10);
 
-    assertEquals(Grails9CommandLineProbe.Kind.COMMAND_LINE, result.kind());
+    assertEquals(Grails10CommandLineProbe.Kind.COMMAND_LINE, result.kind());
     assertEquals("asked as a tool asks the command line, with the variable that sends an earlier build to its Forge CLI",
                  List.of("--plain-output --non-interactive help --json | GRAILS_PREFERRED_SHELL=forge"), FakeGrailsCommandLines.starts(jar));
-    assertInstanceOf(GrailsCommandExecutor.getGrailsExecutor(grails9), Grails9CommandExecutor.class);
-    assertFalse("the shell of a snapshot is not used when the command line answers", new Grails3GradleCommandExecutor().isApplicable(grails9));
-    List<String> variants = completion(grails9);
+    assertInstanceOf(GrailsCommandExecutor.getGrailsExecutor(grails10), Grails10CommandExecutor.class);
+    assertFalse("the shell of a snapshot is not used when the command line answers", new Grails3GradleCommandExecutor().isApplicable(grails10));
+    List<String> variants = completion(grails10);
     assertTrue(variants.toString(), variants.containsAll(List.of("create-controller", "url-mappings-report")));
     assertFalse("a command of the shell: " + variants, variants.contains("open"));
     assertEmpty(myNotices);
@@ -159,19 +159,19 @@ public class Grails9CommandLinesTest extends GrailsTestCase {
 
   public void testAJarThatAnswersAnotherFormatStaysTheCommandLineWithoutCompletion() throws Exception {
     Path jar = myJars.answering("grails-cli-9.1.0-all.jar", FakeGrailsCommandLines.FORMAT_2);
-    Grails3Application grails9 = application("shop", "9.1.0", jar, List.of(SHELL_JAR));
+    Grails3Application grails10 = application("shop", "9.1.0", jar, List.of(SHELL_JAR));
 
-    Grails9CommandLineProbe.Result result = capability(grails9);
+    Grails10CommandLineProbe.Result result = capability(grails10);
 
-    assertEquals(Grails9CommandLineProbe.Kind.OTHER_FORMAT, result.kind());
+    assertEquals(Grails10CommandLineProbe.Kind.OTHER_FORMAT, result.kind());
     assertTrue("it is the command line of Grails 9, of a later contract",
-               GrailsCommandExecutor.getGrailsExecutor(grails9) instanceof Grails9CommandExecutor);
-    List<String> variants = completion(grails9);
+               GrailsCommandExecutor.getGrailsExecutor(grails10) instanceof Grails10CommandExecutor);
+    List<String> variants = completion(grails10);
     assertFalse(variants.toString(), variants.contains("create-controller"));
     assertFalse(variants.toString(), variants.contains("open"));
     assertEquals("a document the plugin cannot read is not asked for in the project", 0, myListings.get());
     assertEquals("the options the contract names, since the document cannot be read",
-                 List.of("--plain-output", "--non-interactive", "create-controller", "Book"), programArguments(grails9));
+                 List.of("--plain-output", "--non-interactive", "create-controller", "Book"), programArguments(grails10));
     assertEquals(1, myNotices.size());
     assertEquals(NotificationType.WARNING, myNotices.get(0).getType());
     assertTrue(myNotices.get(0).getContent(), myNotices.get(0).getContent().contains("format 2"));
@@ -183,28 +183,28 @@ public class Grails9CommandLinesTest extends GrailsTestCase {
    */
   public void testTheEnvironmentInFrontOfACommandIsGivenWhereTheCommandOfTheProjectTakesIt() throws Exception {
     Path jar = myJars.answering("grails-cli-9.0.0-SNAPSHOT-all.jar", FakeGrailsCommandLines.FORMAT_1);
-    Grails3Application grails9 = application(jar, List.of());
-    assertEquals(Grails9CommandLineProbe.Kind.COMMAND_LINE, capability(grails9).kind());
+    Grails3Application grails10 = application(jar, List.of());
+    assertEquals(Grails10CommandLineProbe.Kind.COMMAND_LINE, capability(grails10).kind());
 
     assertEquals("a command of a plugin would run in development with the environment after its name",
                  List.of("--plain-output", "--non-interactive", "run-tool", "-Dgrails.env=production", "schema-export"),
-                 inBackground(() -> programArguments(grails9, "prod schema-export")));
+                 inBackground(() -> programArguments(grails10, "prod schema-export")));
     assertEquals(List.of("--plain-output", "--non-interactive", "war", "-Dgrails.env=production"),
-                 inBackground(() -> programArguments(grails9, "prod war")));
+                 inBackground(() -> programArguments(grails10, "prod war")));
     assertEquals(List.of("--plain-output", "--non-interactive", "run-tool", "-Dgrails.env=production", "schema-export"),
-                 inBackground(() -> programArguments(grails9, "prod run-tool schema-export")));
+                 inBackground(() -> programArguments(grails10, "prod run-tool schema-export")));
     assertEquals("the commands of the project are listed once", 1, myListings.get());
   }
 
   /** A command line that does not list its commands is not given an environment where it might not be read. */
   public void testTheEnvironmentInFrontOfACommandIsRefusedWhenTheCommandsCannotBeListed() throws Exception {
     Path jar = myJars.answering("grails-cli-9.1.0-all.jar", FakeGrailsCommandLines.FORMAT_2);
-    Grails3Application grails9 = application("shop", "9.1.0", jar, List.of());
-    assertEquals(Grails9CommandLineProbe.Kind.OTHER_FORMAT, capability(grails9).kind());
+    Grails3Application grails10 = application("shop", "9.1.0", jar, List.of());
+    assertEquals(Grails10CommandLineProbe.Kind.OTHER_FORMAT, capability(grails10).kind());
 
     String refusal = inBackground(() -> {
       try {
-        return "ran " + programArguments(grails9, "prod schema-export");
+        return "ran " + programArguments(grails10, "prod schema-export");
       }
       catch (ExecutionException e) {
         return e.getMessage();
@@ -213,25 +213,25 @@ public class Grails9CommandLinesTest extends GrailsTestCase {
     assertFalse("the command would run in development: " + refusal, refusal.startsWith("ran "));
     assertTrue(refusal, refusal.contains("run-tool -Dgrails.env=production schema-export"));
     assertEquals(List.of("--plain-output", "--non-interactive", "run-tool", "-Dgrails.env=production", "schema-export"),
-                 inBackground(() -> programArguments(grails9, "run-tool -Dgrails.env=production schema-export")));
+                 inBackground(() -> programArguments(grails10, "run-tool -Dgrails.env=production schema-export")));
     assertEquals(List.of("--plain-output", "--non-interactive", "war", "-Dgrails.env=production"),
-                 inBackground(() -> programArguments(grails9, "war -Dgrails.env=production")));
+                 inBackground(() -> programArguments(grails10, "war -Dgrails.env=production")));
   }
 
   public void testAJarFromBeforeTheCommandLineGivesWayToTheShell() throws Exception {
     Path jar = myJars.beforeTheCommandLine("grails-cli-9.0.0-20261123.015441-38-all.jar");
-    Grails3Application grails9 = application(jar, List.of(SHELL_JAR));
+    Grails3Application grails10 = application(jar, List.of(SHELL_JAR));
 
     long started = System.nanoTime();
-    Grails9CommandLineProbe.Result result = capability(grails9);
+    Grails10CommandLineProbe.Result result = capability(grails10);
 
-    assertEquals(Grails9CommandLineProbe.Kind.NO_DOCUMENT, result.kind());
+    assertEquals(Grails10CommandLineProbe.Kind.NO_DOCUMENT, result.kind());
     assertTrue(result.detail(), result.detail().contains("exit code 2"));
     assertTrue("refused at once rather than waited for, as the shell would be: " + (System.nanoTime() - started) / 1_000_000 + " ms",
                TimeUnit.NANOSECONDS.toSeconds(System.nanoTime() - started) < 15);
-    assertInstanceOf(GrailsCommandExecutor.getGrailsExecutor(grails9), Grails3GradleCommandExecutor.class);
-    assertFalse(new Grails9CommandExecutor().isApplicable(grails9));
-    List<String> variants = completion(grails9);
+    assertInstanceOf(GrailsCommandExecutor.getGrailsExecutor(grails10), Grails3GradleCommandExecutor.class);
+    assertFalse(new Grails10CommandExecutor().isApplicable(grails10));
+    List<String> variants = completion(grails10);
     assertTrue("the commands of the shell, as for Grails 8: " + variants, variants.containsAll(List.of("open", "create-controller")));
     assertEquals(0, myListings.get());
     assertEquals(1, myNotices.size());
@@ -240,26 +240,26 @@ public class Grails9CommandLinesTest extends GrailsTestCase {
   }
 
   public void testAJarThatDoesNotAnswerInTimeGivesWayToTheShell() throws Exception {
-    Grails9CommandLineProbe.getInstance().setTimeout(2_000, getTestRootDisposable());
+    Grails10CommandLineProbe.getInstance().setTimeout(2_000, getTestRootDisposable());
     Path jar = myJars.hanging("grails-cli-9.0.0-M1-all.jar");
-    Grails3Application grails9 = application("shop", "9.0.0-M1", jar, List.of(SHELL_JAR));
+    Grails3Application grails10 = application("shop", "9.0.0-M1", jar, List.of(SHELL_JAR));
 
-    Grails9CommandLineProbe.Result result = capability(grails9);
+    Grails10CommandLineProbe.Result result = capability(grails10);
 
-    assertEquals(Grails9CommandLineProbe.Kind.TIMED_OUT, result.kind());
-    assertInstanceOf(GrailsCommandExecutor.getGrailsExecutor(grails9), Grails3GradleCommandExecutor.class);
+    assertEquals(Grails10CommandLineProbe.Kind.TIMED_OUT, result.kind());
+    assertInstanceOf(GrailsCommandExecutor.getGrailsExecutor(grails10), Grails3GradleCommandExecutor.class);
     assertEquals(1, myNotices.size());
     assertTrue(myNotices.get(0).getContent(), myNotices.get(0).getContent().contains("did not end within 2 seconds"));
   }
 
   public void testWithoutAShellAJarThatIsNotTheCommandLineStaysWithoutCompletion() throws Exception {
     Path jar = myJars.beforeTheCommandLine("grails-cli-9.0.0-SNAPSHOT-all.jar");
-    Grails3Application grails9 = application(jar, List.of());
+    Grails3Application grails10 = application(jar, List.of());
 
-    assertEquals(Grails9CommandLineProbe.Kind.NO_DOCUMENT, capability(grails9).kind());
+    assertEquals(Grails10CommandLineProbe.Kind.NO_DOCUMENT, capability(grails10).kind());
 
-    assertTrue("nothing else can run the commands", GrailsCommandExecutor.getGrailsExecutor(grails9) instanceof Grails9CommandExecutor);
-    List<String> variants = completion(grails9);
+    assertTrue("nothing else can run the commands", GrailsCommandExecutor.getGrailsExecutor(grails10) instanceof Grails10CommandExecutor);
+    List<String> variants = completion(grails10);
     assertFalse(variants.toString(), variants.contains("create-controller"));
     assertFalse(variants.toString(), variants.contains("open"));
     assertEquals(0, myListings.get());
@@ -279,7 +279,7 @@ public class Grails9CommandLinesTest extends GrailsTestCase {
       completion(shop);
       capability(store);
     }
-    Grails9CommandCatalog.getInstance(getProject()).invalidate();
+    Grails10CommandCatalog.getInstance(getProject()).invalidate();
     completion(store);
 
     assertEquals("not a notice for every keystroke, command or application", 1, myNotices.size());
@@ -304,16 +304,16 @@ public class Grails9CommandLinesTest extends GrailsTestCase {
 
   public void testTheEventDispatchThreadDoesNotWaitForTheJar() throws Exception {
     Path jar = myJars.answeringAfter("grails-cli-9.0.0-SNAPSHOT-all.jar", "Usage: grails [OPTIONS]", 3_000);
-    Grails3Application grails9 = application(jar, List.of(SHELL_JAR));
+    Grails3Application grails10 = application(jar, List.of(SHELL_JAR));
 
     assertTrue(ApplicationManager.getApplication().isDispatchThread());
     long started = System.nanoTime();
     assertTrue("while the jar is asked, the command line of a release of Grails 9 is taken",
-               GrailsCommandExecutor.getGrailsExecutor(grails9) instanceof Grails9CommandExecutor);
+               GrailsCommandExecutor.getGrailsExecutor(grails10) instanceof Grails10CommandExecutor);
     assertTrue(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started) < 2_000);
 
-    assertEquals(Grails9CommandLineProbe.Kind.NO_DOCUMENT, capability(grails9).kind());
-    assertInstanceOf(GrailsCommandExecutor.getGrailsExecutor(grails9), Grails3GradleCommandExecutor.class);
+    assertEquals(Grails10CommandLineProbe.Kind.NO_DOCUMENT, capability(grails10).kind());
+    assertInstanceOf(GrailsCommandExecutor.getGrailsExecutor(grails10), Grails3GradleCommandExecutor.class);
   }
 
   public void testTheGlobalOptionsAreThoseTheDocumentLists() throws Exception {
@@ -341,34 +341,34 @@ public class Grails9CommandLinesTest extends GrailsTestCase {
   public void testTheShellCanBeChosen() throws Exception {
     choose(GrailsCommandLineSettings.Choice.SHELL);
     Path jar = myJars.answering("grails-cli-9.0.0-SNAPSHOT-all.jar", FakeGrailsCommandLines.FORMAT_1);
-    Grails3Application grails9 = application(jar, List.of(SHELL_JAR));
+    Grails3Application grails10 = application(jar, List.of(SHELL_JAR));
 
-    assertNull("the jar is not asked", capability(grails9));
-    assertInstanceOf(GrailsCommandExecutor.getGrailsExecutor(grails9), Grails3GradleCommandExecutor.class);
-    assertTrue(completion(grails9).contains("open"));
+    assertNull("the jar is not asked", capability(grails10));
+    assertInstanceOf(GrailsCommandExecutor.getGrailsExecutor(grails10), Grails3GradleCommandExecutor.class);
+    assertTrue(completion(grails10).contains("open"));
     assertEmpty(FakeGrailsCommandLines.starts(jar));
 
     choose(GrailsCommandLineSettings.Choice.AUTOMATIC);
-    capability(grails9);
-    assertInstanceOf(GrailsCommandExecutor.getGrailsExecutor(grails9), Grails9CommandExecutor.class);
-    assertTrue("the commands are listed again for the other command line", completion(grails9).contains("url-mappings-report"));
+    capability(grails10);
+    assertInstanceOf(GrailsCommandExecutor.getGrailsExecutor(grails10), Grails10CommandExecutor.class);
+    assertTrue("the commands are listed again for the other command line", completion(grails10).contains("url-mappings-report"));
   }
 
   public void testTheCommandLineCanBeChosen() throws Exception {
     choose(GrailsCommandLineSettings.Choice.COMMAND_LINE);
     Path jar = myJars.beforeTheCommandLine("grails-cli-9.0.0-SNAPSHOT-all.jar");
-    Grails3Application grails9 = application(jar, List.of(SHELL_JAR));
+    Grails3Application grails10 = application(jar, List.of(SHELL_JAR));
 
-    assertEquals(Grails9CommandLineProbe.Kind.NO_DOCUMENT, capability(grails9).kind());
-    assertInstanceOf(GrailsCommandExecutor.getGrailsExecutor(grails9), Grails9CommandExecutor.class);
-    assertFalse(new Grails3GradleCommandExecutor().isApplicable(grails9));
-    assertFalse(completion(grails9).contains("open"));
+    assertEquals(Grails10CommandLineProbe.Kind.NO_DOCUMENT, capability(grails10).kind());
+    assertInstanceOf(GrailsCommandExecutor.getGrailsExecutor(grails10), Grails10CommandExecutor.class);
+    assertFalse(new Grails3GradleCommandExecutor().isApplicable(grails10));
+    assertFalse(completion(grails10).contains("open"));
     assertEquals("a jar that does not answer help --json is not asked again in the project", 0, myListings.get());
     assertEquals(1, myNotices.size());
     assertTrue(myNotices.get(0).getContent(), myNotices.get(0).getContent().contains("chosen for this project"));
   }
 
-  public void testTheChoiceIsForProjectsOfGrails9AndLaterOnly() {
+  public void testTheChoiceIsForProjectsOfGrails10AndLaterOnly() {
     Grails3Application grails8 = GradleGrailsApplications.application(
       getProject(), myFixture.addFileToProject("old/gradle.properties", "grailsVersion=8.1.2").getVirtualFile().getParent(),
       "8.1.2", List.of("/repo/org/apache/grails/grails-shell-cli/8.1.2/grails-shell-cli-8.1.2.jar"));
@@ -385,7 +385,7 @@ public class Grails9CommandLinesTest extends GrailsTestCase {
 
     assertNull("no shell to run the commands in", GrailsCommandExecutor.getGrailsExecutor(withoutShell));
     assertTrue("bootRun needs neither", GrailsRunConfigurationType.isRunnable(withoutShell));
-    assertTrue(Grails9RunApp.runsAsBootRun(withoutShell, MvcCommand.parse("run-app --port 9090")));
-    assertFalse(Grails9RunApp.runsAsBootRun(withoutShell, MvcCommand.parse("create-controller Book")));
+    assertTrue(Grails10RunApp.runsAsBootRun(withoutShell, MvcCommand.parse("run-app --port 9090")));
+    assertFalse(Grails10RunApp.runsAsBootRun(withoutShell, MvcCommand.parse("create-controller Book")));
   }
 }

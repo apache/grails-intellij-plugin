@@ -25,7 +25,7 @@ import com.intellij.openapi.externalSystem.model.project.ModuleData;
 import com.intellij.openapi.vfs.VirtualFile;
 import org.apache.grails.intellij.lib.testFramework.GrailsTestCase;
 import org.apache.grails.intellij.plugin.gradle.GrailsModuleData;
-import org.apache.grails.intellij.plugin.runner.impl.Grails9RunApp;
+import org.apache.grails.intellij.plugin.runner.impl.Grails10RunApp;
 import org.apache.grails.intellij.plugin.structure.Grails3Application;
 import org.apache.grails.intellij.plugin.structure.GradleGrailsApplications;
 import org.jetbrains.annotations.Nullable;
@@ -57,7 +57,7 @@ public class Grails3ApplicationGradlePathTest extends GrailsTestCase {
     Grails3Application root = application("shop", "shop", ":");
 
     assertEquals(":", root.getGradlePath());
-    assertEquals(":bootRun", Grails9RunApp.taskPath(root));
+    assertEquals(":bootRun", Grails10RunApp.taskPath(root));
   }
 
   public void testAProjectBelowTheRoot() throws Exception {
@@ -65,14 +65,14 @@ public class Grails3ApplicationGradlePathTest extends GrailsTestCase {
     Grails3Application nested = application("shop/apps/store", ":apps:store", ":apps:store");
 
     assertEquals(":admin", child.getGradlePath());
-    assertEquals(":admin:bootRun", Grails9RunApp.taskPath(child));
-    assertEquals(":apps:store:bootRun", Grails9RunApp.taskPath(nested));
+    assertEquals(":admin:bootRun", Grails10RunApp.taskPath(child));
+    assertEquals(":apps:store:bootRun", Grails10RunApp.taskPath(nested));
   }
 
   public void testAModuleTheImportRecordedNoPathOf() throws Exception {
     Grails3Application application = application("shop", "shop", null);
 
     assertNull(application.getGradlePath());
-    assertEquals("the name alone, as before", "bootRun", Grails9RunApp.taskPath(application));
+    assertEquals("the name alone, as before", "bootRun", Grails10RunApp.taskPath(application));
   }
 }

@@ -19,7 +19,7 @@
 
 package org.apache.grails.intellij.plugin.commands;
 
-import org.apache.grails.intellij.plugin.structure.Grails9Projects;
+import org.apache.grails.intellij.plugin.structure.Grails10Projects;
 import org.apache.grails.intellij.plugin.structure.GrailsApplication;
 import org.jetbrains.annotations.NotNull;
 
@@ -28,14 +28,14 @@ import java.util.Collections;
 
 /**
  * The commands of a project of Grails 9 and later: those {@code grails help --json} lists in the project
- * ({@link Grails9CommandCatalog}), so that commands Grails 9 removed are not offered and those of the
- * application and its plugins are. None when its commands run in the Grails shell ({@link Grails9CommandLines}), whose
+ * ({@link Grails10CommandCatalog}), so that commands Grails 9 removed are not offered and those of the
+ * application and its plugins are. None when its commands run in the Grails shell ({@link Grails10CommandLines}), whose
  * commands {@link Grails3CommandProvider} offers.
  */
-final class Grails9CommandProvider implements GrailsCommandProvider {
+final class Grails10CommandProvider implements GrailsCommandProvider {
   @Override
   public @NotNull Collection<String> addCommands(@NotNull GrailsApplication application) {
-    if (!Grails9Projects.isGrails9OrLater(application)) return Collections.emptyList();
-    return Grails9CommandCatalog.getInstance(application.getProject()).getDocument(application).getCommandNames();
+    if (!Grails10Projects.isGrails10OrLater(application)) return Collections.emptyList();
+    return Grails10CommandCatalog.getInstance(application.getProject()).getDocument(application).getCommandNames();
   }
 }

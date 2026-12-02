@@ -48,7 +48,7 @@ import com.intellij.util.containers.ContainerUtil;
 import com.intellij.util.messages.MessageBusConnection;
 import org.apache.grails.intellij.plugin.GrailsBundle;
 import org.apache.grails.intellij.plugin.projectView.GrailsProjectViewPanes;
-import org.apache.grails.intellij.plugin.structure.Grails9Projects;
+import org.apache.grails.intellij.plugin.structure.Grails10Projects;
 import org.apache.grails.intellij.plugin.structure.GrailsApplicationManager;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -220,7 +220,7 @@ public final class GrailsGradleSyncStatus implements Disposable {
    * Directories that are the root of a Grails project by their files, that {@link GrailsApplicationManager}
    * does not recognise and that a blocked Gradle project covers. A directory is such a root when it has a
    * {@code grails-app} child, or the record Grails 9 writes for a project ({@code .grails/project.yml}, see
-   * {@link Grails9Projects}). Needs read access; empty while indexing.
+   * {@link Grails10Projects}). Needs read access; empty while indexing.
    */
   public @NotNull List<BlockedGrailsRoot> findBlockedGrailsRoots() {
     ApplicationManager.getApplication().assertReadAccessAllowed();
@@ -233,8 +233,8 @@ public final class GrailsGradleSyncStatus implements Disposable {
     for (VirtualFile appDir : FilenameIndex.getVirtualFilesByName(GRAILS_APP, scope)) {
       if (appDir.isDirectory() && appDir.getParent() != null) roots.add(appDir.getParent());
     }
-    for (VirtualFile record : FilenameIndex.getVirtualFilesByName(Grails9Projects.RECORD_FILE, scope)) {
-      VirtualFile root = Grails9Projects.projectRootOfRecord(record);
+    for (VirtualFile record : FilenameIndex.getVirtualFilesByName(Grails10Projects.RECORD_FILE, scope)) {
+      VirtualFile root = Grails10Projects.projectRootOfRecord(record);
       if (root != null) roots.add(root);
     }
 

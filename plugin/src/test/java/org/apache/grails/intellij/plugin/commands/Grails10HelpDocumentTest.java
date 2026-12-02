@@ -39,14 +39,14 @@ import java.util.List;
  * </ul>
  * The path of the project in both is {@code /home/me/shop}.
  */
-public class Grails9HelpDocumentTest extends TestCase {
+public class Grails10HelpDocumentTest extends TestCase {
 
   static String recorded(String name) throws IOException {
-    return Files.readString(Path.of(GrailsTestUtil.getTestRootPath("/testdata/grails9/help-json/" + name)), StandardCharsets.UTF_8);
+    return Files.readString(Path.of(GrailsTestUtil.getTestRootPath("/testdata/grails10/help-json/" + name)), StandardCharsets.UTF_8);
   }
 
   public void testTheCommandsOfAWebApplication() throws IOException {
-    Grails9HelpDocument document = Grails9HelpDocument.parse(recorded("web-app.json"));
+    Grails10HelpDocument document = Grails10HelpDocument.parse(recorded("web-app.json"));
 
     assertTrue(document.isComplete());
     assertEquals("/home/me/shop", document.getProjectDirectory());
@@ -61,26 +61,26 @@ public class Grails9HelpDocumentTest extends TestCase {
                names.containsAll(List.of("generate-all", "generate-controller", "generate-views", "url-mappings-report", "schema-export")));
   }
 
-  public void testCommandsOfTheGrailsShellThatGrails9DoesNotHaveAreNotOffered() throws IOException {
-    List<String> names = Grails9HelpDocument.parse(recorded("web-app.json")).getCommandNames();
+  public void testCommandsOfTheGrailsShellThatGrails10DoesNotHaveAreNotOffered() throws IOException {
+    List<String> names = Grails10HelpDocument.parse(recorded("web-app.json")).getCommandNames();
     for (String removed : List.of("open", "install", "create-profile", "list-profiles", "profile-info")) {
       assertFalse(removed, names.contains(removed));
     }
   }
 
   public void testWhatTheDocumentSaysOfACommand() throws IOException {
-    Grails9HelpDocument document = Grails9HelpDocument.parse(recorded("web-app.json"));
+    Grails10HelpDocument document = Grails10HelpDocument.parse(recorded("web-app.json"));
 
-    Grails9HelpDocument.Command controller = command(document, "create-controller");
+    Grails10HelpDocument.Command controller = command(document, "create-controller");
     assertEquals("built-in", controller.origin());
     assertTrue(controller.project());
     assertFalse(controller.description().isEmpty());
 
-    Grails9HelpDocument.Command assemble = command(document, "assemble");
+    Grails10HelpDocument.Command assemble = command(document, "assemble");
     assertEquals(List.of("war", "package"), assemble.aliases());
 
-    Grails9HelpDocument.Command feature = command(document, "feature");
-    assertEquals(List.of("add", "list"), feature.commands().stream().map(Grails9HelpDocument.Command::name).toList());
+    Grails10HelpDocument.Command feature = command(document, "feature");
+    assertEquals(List.of("add", "list"), feature.commands().stream().map(Grails10HelpDocument.Command::name).toList());
 
     assertTrue(command(document, "generate-all").origin().startsWith("org.apache.grails:grails-scaffolding-cli:"));
     assertEquals("descriptor", command(document, "generate-all").registration());
@@ -93,7 +93,7 @@ public class Grails9HelpDocumentTest extends TestCase {
   }
 
   public void testBeforeTheBuildListedTheCommandsOfTheApplication() throws IOException {
-    Grails9HelpDocument document = Grails9HelpDocument.parse(recorded("web-app-commands-not-listed.json"));
+    Grails10HelpDocument document = Grails10HelpDocument.parse(recorded("web-app-commands-not-listed.json"));
 
     assertFalse(document.isComplete());
     assertTrue(document.getDiagnostics().toString(), document.getDiagnostics().get(0).contains("grailsCommandCatalog"));
@@ -104,7 +104,7 @@ public class Grails9HelpDocumentTest extends TestCase {
   public void testAnotherFormatIsRefused() {
     for (String json : List.of("{\"format\": 2, \"commands\": []}", "{\"commands\": []}", "[]", "not json")) {
       try {
-        Grails9HelpDocument.parse(json);
+        Grails10HelpDocument.parse(json);
         fail(json);
       }
       catch (IOException expected) {
@@ -120,10 +120,10 @@ public class Grails9HelpDocumentTest extends TestCase {
   public void testALaterFormatIsToldFromNoDocument() {
     for (String json : List.of("{\"format\": 2, \"commands\": []}", "{\"format\": 12345678901}")) {
       try {
-        Grails9HelpDocument.parse(json);
+        Grails10HelpDocument.parse(json);
         fail(json);
       }
-      catch (Grails9HelpDocument.OtherFormatException e) {
+      catch (Grails10HelpDocument.OtherFormatException e) {
         assertTrue(e.getFormat(), json.contains(e.getFormat()));
       }
       catch (IOException e) {
@@ -132,10 +132,10 @@ public class Grails9HelpDocumentTest extends TestCase {
     }
     for (String json : List.of("{\"format\": \"1\"}", "{\"format\": 1.5}", "{\"commands\": []}", "[]", "Usage: grails")) {
       try {
-        Grails9HelpDocument.parse(json);
+        Grails10HelpDocument.parse(json);
         fail(json);
       }
-      catch (Grails9HelpDocument.OtherFormatException e) {
+      catch (Grails10HelpDocument.OtherFormatException e) {
         fail(json + " is no document of the command line: " + e);
       }
       catch (IOException expected) {
@@ -146,17 +146,17 @@ public class Grails9HelpDocumentTest extends TestCase {
 
   public void testTheOptionsOfTheCommandLineItself() throws IOException {
     assertEquals(List.of("-h", "--help", "--non-interactive", "--plain-output", "-x", "--stacktrace", "-v", "--verbose", "-V", "--version"),
-                 Grails9HelpDocument.parse(recorded("web-app.json")).getOptionNames());
-    assertEquals(List.of("--plain-output"), Grails9HelpDocument.parse("""
+                 Grails10HelpDocument.parse(recorded("web-app.json")).getOptionNames());
+    assertEquals(List.of("--plain-output"), Grails10HelpDocument.parse("""
       {"format": 1, "options": [{"names": ["--plain-output"], "label": null}, {"names": []}, {"label": "no names"}, {"names": [7, ""]}]}
       """).getOptionNames());
     assertNull("a document without the member says nothing of the options",
-               Grails9HelpDocument.parse("{\"format\": 1, \"commands\": []}").getOptionNames());
-    assertNull(Grails9HelpDocument.EMPTY.getOptionNames());
+               Grails10HelpDocument.parse("{\"format\": 1, \"commands\": []}").getOptionNames());
+    assertNull(Grails10HelpDocument.EMPTY.getOptionNames());
   }
 
   public void testMembersThatAreNotKnownAreIgnored() throws IOException {
-    Grails9HelpDocument document = Grails9HelpDocument.parse("""
+    Grails10HelpDocument document = Grails10HelpDocument.parse("""
       {"format": 1, "complete": true, "diagnostics": [], "projectDirectory": null, "future": {"a": 1},
        "commands": [{"name": "compile", "aliases": [], "newMember": 7},
                     {"aliases": ["nameless"]},
@@ -170,23 +170,23 @@ public class Grails9HelpDocumentTest extends TestCase {
   }
 
   public void testTheEmptyDocumentHasNoCommands() {
-    assertEmpty(Grails9HelpDocument.EMPTY.getCommandNames());
-    assertFalse(Grails9HelpDocument.EMPTY.isComplete());
+    assertEmpty(Grails10HelpDocument.EMPTY.getCommandNames());
+    assertFalse(Grails10HelpDocument.EMPTY.isComplete());
   }
 
   public void testACommandIsFoundByItsNameAndByItsOtherNames() throws IOException {
-    Grails9HelpDocument document = Grails9HelpDocument.parse(recorded("web-app.json"));
+    Grails10HelpDocument document = Grails10HelpDocument.parse(recorded("web-app.json"));
 
     assertSame(command(document, "assemble"), document.getCommand("assemble"));
     assertSame(command(document, "assemble"), document.getCommand("war"));
     assertSame(command(document, "schema-export"), document.getCommand("schema-export"));
     assertNull("a command of a command is not typed first", document.getCommand("add"));
     assertNull(document.getCommand("dbm-update"));
-    assertNull(Grails9HelpDocument.EMPTY.getCommand("war"));
+    assertNull(Grails10HelpDocument.EMPTY.getCommand("war"));
   }
 
   public void testAScriptOfTheApplicationIsToldFromACommandOfIt() throws IOException {
-    Grails9HelpDocument document = Grails9HelpDocument.parse("""
+    Grails10HelpDocument document = Grails10HelpDocument.parse("""
       {"format":1,"complete":true,"diagnostics":[],"projectDirectory":"/home/me/shop","commands":[
         {"name":"audit-report","aliases":[],"description":"Reports","project":true,"origin":"application",
          "target":"application","registration":"class","commands":[]},
@@ -201,21 +201,21 @@ public class Grails9HelpDocumentTest extends TestCase {
   }
 
   public void testTheMembersOfAToolOfTheContractOfTools() throws IOException {
-    Grails9HelpDocument document = Grails9HelpDocument.parse(recorded("web-app.json"));
+    Grails10HelpDocument document = Grails10HelpDocument.parse(recorded("web-app.json"));
 
-    Grails9HelpDocument.Command schemaExport = command(document, "schema-export");
+    Grails10HelpDocument.Command schemaExport = command(document, "schema-export");
     assertEquals("application", schemaExport.target());
     assertTrue(schemaExport.startsApplication());
     assertEquals(List.of("type"), schemaExport.deprecated());
     assertTrue(schemaExport.isDeprecated());
     assertFalse(schemaExport.isStandalone());
-    Grails9HelpDocument.Command queryTail = command(document, "query-tail");
+    Grails10HelpDocument.Command queryTail = command(document, "query-tail");
     assertTrue(queryTail.isStandalone());
     assertFalse(queryTail.startsApplication());
     assertFalse(queryTail.isDeprecated());
     assertFalse(command(document, "generate-all").isDeprecated());
 
-    Grails9HelpDocument.Command runTool = command(document, "run-tool");
+    Grails10HelpDocument.Command runTool = command(document, "run-tool");
     assertTrue(runTool.isBuiltIn());
     assertEquals(List.of("run-command"), runTool.aliases());
     assertEquals(List.of("run-command"), runTool.deprecatedNames());
@@ -227,7 +227,7 @@ public class Grails9HelpDocumentTest extends TestCase {
   }
 
   public void testCreateToolIsOfferedAndCreateCommandIsNot() throws IOException {
-    List<String> names = Grails9HelpDocument.parse(recorded("web-app.json")).getCommandNames();
+    List<String> names = Grails10HelpDocument.parse(recorded("web-app.json")).getCommandNames();
 
     assertTrue(names.toString(), names.contains("create-tool"));
     assertFalse(names.toString(), names.contains("create-command"));
@@ -236,14 +236,14 @@ public class Grails9HelpDocumentTest extends TestCase {
     assertTrue("a command is offered by its name, though it is also a deprecated one: " + names, names.contains("run-script"));
   }
 
-  public void testADocumentOfAnEarlierBuildOfGrails9IsStillRead() throws IOException {
-    Grails9HelpDocument document = Grails9HelpDocument.parse(recorded("web-app-earlier-build.json"));
+  public void testADocumentOfAnEarlierBuildOfGrails10IsStillRead() throws IOException {
+    Grails10HelpDocument document = Grails10HelpDocument.parse(recorded("web-app-earlier-build.json"));
 
     assertTrue(document.isComplete());
     assertTrue(document.getCommandNames().contains("create-command"));
     assertTrue(document.getCommandNames().contains("run-command"));
     assertEquals(List.of(), command(document, "run-command").deprecatedNames());
-    Grails9HelpDocument.Command schemaExport = command(document, "schema-export");
+    Grails10HelpDocument.Command schemaExport = command(document, "schema-export");
     assertTrue("a tool without startsApplication starts the application", schemaExport.startsApplication());
     assertEquals(List.of(), schemaExport.deprecated());
     assertTrue(command(document, "query-tail").isStandalone());
@@ -253,26 +253,26 @@ public class Grails9HelpDocumentTest extends TestCase {
   }
 
   public void testATargetThatIsNotKnownIsToleratedAndKeptAsItIs() throws IOException {
-    Grails9HelpDocument document = Grails9HelpDocument.parse("""
+    Grails10HelpDocument document = Grails10HelpDocument.parse("""
       {"format":1,"complete":true,"commands":[
         {"name":"old-tool","aliases":[],"origin":"application","target":"gradle","registration":"legacy","commands":[]},
         {"name":"odd","aliases":[],"origin":"application","target":7,"startsApplication":"yes","deprecated":["folder",1,""],
          "deprecatedNames":"x","commands":[]}]}
       """);
 
-    Grails9HelpDocument.Command old = command(document, "old-tool");
+    Grails10HelpDocument.Command old = command(document, "old-tool");
     assertEquals("gradle", old.target());
     assertEquals("legacy", old.registration());
     assertFalse(old.isStandalone());
     assertTrue(old.startsApplication());
-    Grails9HelpDocument.Command odd = command(document, "odd");
+    Grails10HelpDocument.Command odd = command(document, "odd");
     assertEquals("7", odd.target());
     assertEquals(List.of("folder"), odd.deprecated());
     assertEquals(List.of(), odd.deprecatedNames());
     assertTrue(odd.startsApplication());
   }
 
-  private static Grails9HelpDocument.Command command(Grails9HelpDocument document, String name) {
+  private static Grails10HelpDocument.Command command(Grails10HelpDocument document, String name) {
     return document.getCommands().stream().filter(command -> command.name().equals(name)).findFirst()
       .orElseThrow(() -> new AssertionError(name + " is not in " + document.getCommandNames()));
   }

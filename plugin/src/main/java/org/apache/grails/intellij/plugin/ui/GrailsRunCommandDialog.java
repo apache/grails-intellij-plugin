@@ -30,7 +30,7 @@ import com.intellij.util.TextFieldCompletionProvider;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.apache.grails.intellij.plugin.GrailsBundle;
-import org.apache.grails.intellij.plugin.commands.Grails9CommandCatalog;
+import org.apache.grails.intellij.plugin.commands.Grails10CommandCatalog;
 import org.apache.grails.intellij.plugin.commands.GrailsCommandCompletionUtil;
 import org.apache.grails.intellij.plugin.runner.GrailsCommandExecutor;
 import org.apache.grails.intellij.plugin.runner.ui.GrailsApplicationCombobox;
@@ -91,7 +91,7 @@ public class GrailsRunCommandDialog extends DialogWrapper {
   private void prefetchCommands() {
     GrailsApplication application = getSelectedApplicationNullable();
     if (application != null) {
-      Grails9CommandCatalog.getInstance(myProject).prefetch(application);
+      Grails10CommandCatalog.getInstance(myProject).prefetch(application);
     }
   }
 

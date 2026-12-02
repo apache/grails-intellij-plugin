@@ -32,9 +32,9 @@ import org.apache.grails.intellij.lib.gradle.tooling.builder.GrailsCommandLine;
 import org.apache.grails.intellij.plugin.GrailsBundle;
 import org.apache.grails.intellij.plugin.config.GrailsCommandLineSettings;
 import org.apache.grails.intellij.plugin.config.GrailsCustomFoldersConfigurable;
-import org.apache.grails.intellij.plugin.runner.impl.Grails9CommandExecutor;
+import org.apache.grails.intellij.plugin.runner.impl.Grails10CommandExecutor;
+import org.apache.grails.intellij.plugin.structure.Grails10Projects;
 import org.apache.grails.intellij.plugin.structure.Grails3Application;
-import org.apache.grails.intellij.plugin.structure.Grails9Projects;
 import org.apache.grails.intellij.plugin.structure.GrailsApplication;
 import org.apache.grails.intellij.plugin.structure.GrailsApplicationListener;
 import org.apache.grails.intellij.plugin.structure.GrailsApplicationManager;
@@ -57,7 +57,7 @@ import java.util.concurrent.TimeoutException;
  * shell of its version, and the notice the plugin gives when that is not what a project of Grails 9 is expected to have.
  * <p>
  * With {@link GrailsCommandLineSettings.Choice#AUTOMATIC}, the default, it is the command line of Grails 9 when its jar
- * answers {@code help --json} as that command line does ({@link Grails9CommandLineProbe}). A jar that does not, as the
+ * answers {@code help --json} as that command line does ({@link Grails10CommandLineProbe}). A jar that does not, as the
  * jar of a build of Grails 9 from before its command line, gives way to the Grails shell of the version, when the
  * Gradle import resolved one, as for Grails 8. Without a shell the command line stays, without completion of the names
  * of its commands. The other two choices take one or the other whatever the jar answers.
@@ -71,7 +71,7 @@ import java.util.concurrent.TimeoutException;
  * are the Gradle tasks {@code bootRun} and {@code test}.
  */
 @Service(Service.Level.PROJECT)
-public final class Grails9CommandLines {
+public final class Grails10CommandLines {
 
   /** What runs the commands of an application. */
   public enum Runner {
@@ -82,23 +82,23 @@ public final class Grails9CommandLines {
   }
 
   /** The options the plugin gives the command line in front of every command, when its document does not say otherwise. */
-  public static final List<String> GLOBAL_OPTIONS = List.of(Grails9CommandExecutor.PLAIN_OUTPUT, Grails9CommandExecutor.NON_INTERACTIVE);
+  public static final List<String> GLOBAL_OPTIONS = List.of(Grails10CommandExecutor.PLAIN_OUTPUT, Grails10CommandExecutor.NON_INTERACTIVE);
 
   private static final String NOTIFICATION_GROUP = "Grails command line";
 
-  private static final Logger LOG = Logger.getInstance(Grails9CommandLines.class);
+  private static final Logger LOG = Logger.getInstance(Grails10CommandLines.class);
 
   private final @NotNull Project myProject;
   /** What each jar answered, once the notice of this project about it, if any, is given. */
-  private final Map<Grails9CommandLineProbe.Jar, CompletableFuture<Grails9CommandLineProbe.Result>> myCapabilities = new ConcurrentHashMap<>();
-  private final Set<Grails9CommandLineProbe.Jar> myNoticed = ConcurrentHashMap.newKeySet();
+  private final Map<Grails10CommandLineProbe.Jar, CompletableFuture<Grails10CommandLineProbe.Result>> myCapabilities = new ConcurrentHashMap<>();
+  private final Set<Grails10CommandLineProbe.Jar> myNoticed = ConcurrentHashMap.newKeySet();
 
-  public Grails9CommandLines(@NotNull Project project) {
+  public Grails10CommandLines(@NotNull Project project) {
     myProject = project;
   }
 
-  public static @NotNull Grails9CommandLines getInstance(@NotNull Project project) {
-    return project.getService(Grails9CommandLines.class);
+  public static @NotNull Grails10CommandLines getInstance(@NotNull Project project) {
+    return project.getService(Grails10CommandLines.class);
   }
 
   /** @return whether the commands of {@code application} run in the command line of Grails 9; never waits */
@@ -116,12 +116,12 @@ public final class Grails9CommandLines {
    * asked, the answer is {@link Runner#COMMAND_LINE}.
    */
   public @NotNull Runner runnerOf(@NotNull GrailsApplication application) {
-    if (!Grails9Projects.isGrails9OrLater(application)) return Runner.SHELL;
-    Grails3Application grails9 = (Grails3Application)application;
+    if (!Grails10Projects.isGrails10OrLater(application)) return Runner.SHELL;
+    Grails3Application grails10 = (Grails3Application)application;
     return switch (choice()) {
       case COMMAND_LINE -> Runner.COMMAND_LINE;
       case SHELL -> Runner.SHELL;
-      case AUTOMATIC -> automatic(grails9, capability(grails9).getNow(null));
+      case AUTOMATIC -> automatic(grails10, capability(grails10).getNow(null));
     };
   }
 
@@ -136,7 +136,7 @@ public final class Grails9CommandLines {
     return runnerOf(application);
   }
 
-  private static @NotNull Runner automatic(@NotNull Grails3Application application, @Nullable Grails9CommandLineProbe.Result result) {
+  private static @NotNull Runner automatic(@NotNull Grails3Application application, @Nullable Grails10CommandLineProbe.Result result) {
     if (application.getGradleData().getShellUrls().isEmpty()) return Runner.COMMAND_LINE;
     if (jarOf(application) == null) return Runner.SHELL;
     return result == null || result.isCommandLine() ? Runner.COMMAND_LINE : Runner.SHELL;
@@ -147,16 +147,16 @@ public final class Grails9CommandLines {
    * {@code null} at once when nothing is asked: for an application of an earlier version, one whose jar the import did
    * not resolve, and when the Grails shell is chosen.
    */
-  public @NotNull CompletableFuture<Grails9CommandLineProbe.Result> capability(@NotNull GrailsApplication application) {
-    if (!Grails9Projects.isGrails9OrLater(application) || choice() == GrailsCommandLineSettings.Choice.SHELL) {
+  public @NotNull CompletableFuture<Grails10CommandLineProbe.Result> capability(@NotNull GrailsApplication application) {
+    if (!Grails10Projects.isGrails10OrLater(application) || choice() == GrailsCommandLineSettings.Choice.SHELL) {
       return CompletableFuture.completedFuture(null);
     }
-    Grails3Application grails9 = (Grails3Application)application;
-    Grails9CommandLineProbe.Jar jar = jarOf(grails9);
+    Grails3Application grails10 = (Grails3Application)application;
+    Grails10CommandLineProbe.Jar jar = jarOf(grails10);
     if (jar == null) return CompletableFuture.completedFuture(null);
-    return myCapabilities.computeIfAbsent(jar, key -> Grails9CommandLineProbe.getInstance().probe(key).thenApply(answer -> {
+    return myCapabilities.computeIfAbsent(jar, key -> Grails10CommandLineProbe.getInstance().probe(key).thenApply(answer -> {
       try {
-        noticeOf(grails9, key, answer);
+        noticeOf(grails10, key, answer);
       }
       catch (RuntimeException e) {
         LOG.warn("The notice about the Grails command line " + key.path() + " could not be given", e);
@@ -178,7 +178,7 @@ public final class Grails9CommandLines {
    * with a document that lists any
    */
   public @NotNull List<String> globalOptions(@NotNull GrailsApplication application) {
-    Grails9CommandLineProbe.Result result = capability(application).getNow(null);
+    Grails10CommandLineProbe.Result result = capability(application).getNow(null);
     List<String> listed = result == null || result.document() == null ? null : result.document().getOptionNames();
     if (listed == null) return GLOBAL_OPTIONS;
     List<String> options = new ArrayList<>();
@@ -193,47 +193,47 @@ public final class Grails9CommandLines {
    * are not completed.
    */
   void listingFailed(@NotNull GrailsApplication application, @NotNull String detail) {
-    if (!(application instanceof Grails3Application grails9)) return;
-    Grails9CommandLineProbe.Jar jar = jarOf(grails9);
+    if (!(application instanceof Grails3Application grails10)) return;
+    Grails10CommandLineProbe.Jar jar = jarOf(grails10);
     if (jar == null) return;
     notice(jar, NotificationType.WARNING,
-           GrailsBundle.message("notification.content.grails9.listing.failed", application.getRoot().getPath(), detail));
+           GrailsBundle.message("notification.content.grails10.listing.failed", application.getRoot().getPath(), detail));
   }
 
   private void noticeOf(@NotNull Grails3Application application,
-                        @NotNull Grails9CommandLineProbe.Jar jar,
-                        @NotNull Grails9CommandLineProbe.Result result) {
-    if (result.kind() == Grails9CommandLineProbe.Kind.COMMAND_LINE || myProject.isDisposed()) return;
+                        @NotNull Grails10CommandLineProbe.Jar jar,
+                        @NotNull Grails10CommandLineProbe.Result result) {
+    if (result.kind() == Grails10CommandLineProbe.Kind.COMMAND_LINE || myProject.isDisposed()) return;
     GrailsCommandLineSettings.Choice choice = choice();
     if (choice == GrailsCommandLineSettings.Choice.SHELL) return;
     String version = application.getGradleData().getGrailsVersion();
     String jarName = new File(jar.path()).getName();
-    if (result.kind() == Grails9CommandLineProbe.Kind.OTHER_FORMAT) {
+    if (result.kind() == Grails10CommandLineProbe.Kind.OTHER_FORMAT) {
       notice(jar, NotificationType.WARNING,
-             GrailsBundle.message("notification.content.grails9.other.format", version, jarName, result.detail()));
+             GrailsBundle.message("notification.content.grails10.other.format", version, jarName, result.detail()));
     }
     else if (choice == GrailsCommandLineSettings.Choice.AUTOMATIC && !application.getGradleData().getShellUrls().isEmpty()) {
       notice(jar, NotificationType.INFORMATION,
-             GrailsBundle.message("notification.content.grails9.shell.used", version, jarName, result.detail(),
+             GrailsBundle.message("notification.content.grails10.shell.used", version, jarName, result.detail(),
                                   GrailsCommandLine.shellCoordinates(version)));
     }
     else if (choice == GrailsCommandLineSettings.Choice.AUTOMATIC) {
       notice(jar, NotificationType.WARNING,
-             GrailsBundle.message("notification.content.grails9.no.shell", version, jarName, result.detail(),
+             GrailsBundle.message("notification.content.grails10.no.shell", version, jarName, result.detail(),
                                   GrailsCommandLine.shellCoordinates(version)));
     }
     else {
       notice(jar, NotificationType.WARNING,
-             GrailsBundle.message("notification.content.grails9.chosen.command.line", version, jarName, result.detail()));
+             GrailsBundle.message("notification.content.grails10.chosen.command.line", version, jarName, result.detail()));
     }
   }
 
-  private void notice(@NotNull Grails9CommandLineProbe.Jar jar, @NotNull NotificationType type, @NotNull String content) {
+  private void notice(@NotNull Grails10CommandLineProbe.Jar jar, @NotNull NotificationType type, @NotNull String content) {
     if (myProject.isDisposed() || !myNoticed.add(jar)) return;
-    Notification notification = new Notification(NOTIFICATION_GROUP, GrailsBundle.message("notification.title.grails9.command.line"),
+    Notification notification = new Notification(NOTIFICATION_GROUP, GrailsBundle.message("notification.title.grails10.command.line"),
                                                  content, type);
     notification.addAction(NotificationAction.createSimple(
-      GrailsBundle.message("notification.action.grails9.command.line.settings"),
+      GrailsBundle.message("notification.action.grails10.command.line.settings"),
       () -> ShowSettingsUtil.getInstance().showSettingsDialog(myProject, GrailsCustomFoldersConfigurable.class)));
     notification.notify(myProject);
   }
@@ -243,9 +243,9 @@ public final class Grails9CommandLines {
   }
 
   /** @return the jar of the command line the import resolved for {@code application}, or {@code null} when there is none on disk */
-  private static @Nullable Grails9CommandLineProbe.Jar jarOf(@NotNull Grails3Application application) {
+  private static @Nullable Grails10CommandLineProbe.Jar jarOf(@NotNull Grails3Application application) {
     for (String path : application.getGradleData().getCommandLineUrls()) {
-      Grails9CommandLineProbe.Jar jar = Grails9CommandLineProbe.Jar.of(path);
+      Grails10CommandLineProbe.Jar jar = Grails10CommandLineProbe.Jar.of(path);
       if (jar != null) return jar;
     }
     return null;

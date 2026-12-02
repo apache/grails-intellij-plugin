@@ -33,7 +33,7 @@ import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.openapi.util.text.StringUtil;
 import com.intellij.util.SystemProperties;
 import com.intellij.util.concurrency.AppExecutorUtil;
-import org.apache.grails.intellij.plugin.runner.impl.Grails9CommandExecutor;
+import org.apache.grails.intellij.plugin.runner.impl.Grails10CommandExecutor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.TestOnly;
@@ -67,9 +67,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * second, since {@code help --json} starts nothing but the command line itself.
  */
 @Service(Service.Level.APP)
-public final class Grails9CommandLineProbe {
+public final class Grails10CommandLineProbe {
 
-  private static final Logger LOG = Logger.getInstance(Grails9CommandLineProbe.class);
+  private static final Logger LOG = Logger.getInstance(Grails10CommandLineProbe.class);
 
   /** How long the jar has to answer. */
   public static final int TIMEOUT_MILLIS = 30_000;
@@ -79,7 +79,7 @@ public final class Grails9CommandLineProbe {
 
   /** What a jar is. */
   public enum Kind {
-    /** The command line of Grails 9: it answered {@code help --json} with a document of {@link Grails9HelpDocument#FORMAT}. */
+    /** The command line of Grails 9: it answered {@code help --json} with a document of {@link Grails10HelpDocument#FORMAT}. */
     COMMAND_LINE,
     /** The command line of Grails 9 too, but its document is of another format, which this version of the plugin does not read. */
     OTHER_FORMAT,
@@ -95,7 +95,7 @@ public final class Grails9CommandLineProbe {
    * @param document the document, for {@link Kind#COMMAND_LINE}
    * @param detail   for the other kinds, one line that says what went wrong, to show to the user
    */
-  public record Result(@NotNull Kind kind, @Nullable Grails9HelpDocument document, @NotNull String detail) {
+  public record Result(@NotNull Kind kind, @Nullable Grails10HelpDocument document, @NotNull String detail) {
 
     /** @return whether the jar is the command line of Grails 9, whether or not its document can be read */
     public boolean isCommandLine() {
@@ -121,8 +121,8 @@ public final class Grails9CommandLineProbe {
   private final Map<Jar, CompletableFuture<Result>> myResults = new ConcurrentHashMap<>();
   private volatile int myTimeoutMillis = TIMEOUT_MILLIS;
 
-  public static @NotNull Grails9CommandLineProbe getInstance() {
-    return ApplicationManager.getApplication().getService(Grails9CommandLineProbe.class);
+  public static @NotNull Grails10CommandLineProbe getInstance() {
+    return ApplicationManager.getApplication().getService(Grails10CommandLineProbe.class);
   }
 
   /** @return what {@code jar} answers; asked once for each jar, on a pooled thread */
@@ -161,9 +161,9 @@ public final class Grails9CommandLineProbe {
         return new Result(Kind.NO_DOCUMENT, null, "help --json ended with exit code " + output.getExitCode() + firstLine(output.getStderr()));
       }
       try {
-        return new Result(Kind.COMMAND_LINE, Grails9HelpDocument.parse(output.getStdout()), "");
+        return new Result(Kind.COMMAND_LINE, Grails10HelpDocument.parse(output.getStdout()), "");
       }
-      catch (Grails9HelpDocument.OtherFormatException e) {
+      catch (Grails10HelpDocument.OtherFormatException e) {
         return new Result(Kind.OTHER_FORMAT, null, "help --json answered a document of format " + e.getFormat());
       }
       catch (IOException | RuntimeException e) {
@@ -182,8 +182,8 @@ public final class Grails9CommandLineProbe {
   /** The command that asks {@code jar}, in {@code directory}. */
   static @NotNull GeneralCommandLine commandLine(@NotNull Jar jar, @NotNull File directory) {
     List<String> arguments = List.of(javaExecutable(), "-XX:TieredStopAtLevel=1", "-cp", jar.path(),
-                                     Grails9CommandExecutor.mainClass(List.of(jar.path())),
-                                     Grails9CommandExecutor.PLAIN_OUTPUT, Grails9CommandExecutor.NON_INTERACTIVE, "help", "--json");
+                                     Grails10CommandExecutor.mainClass(List.of(jar.path())),
+                                     Grails10CommandExecutor.PLAIN_OUTPUT, Grails10CommandExecutor.NON_INTERACTIVE, "help", "--json");
     return new GeneralCommandLine(arguments)
       .withWorkDirectory(directory)
       .withEnvironment(PREFERRED_SHELL, "forge")

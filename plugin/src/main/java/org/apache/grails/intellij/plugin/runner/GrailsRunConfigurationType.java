@@ -25,7 +25,7 @@ import org.jetbrains.annotations.NonNls;
 import org.jetbrains.annotations.NotNull;
 import org.apache.grails.intellij.plugin.GrailsBundle;
 import org.apache.grails.intellij.plugin.GroovyMvcIcons;
-import org.apache.grails.intellij.plugin.structure.Grails9Projects;
+import org.apache.grails.intellij.plugin.structure.Grails10Projects;
 import org.apache.grails.intellij.plugin.structure.GrailsApplication;
 import org.apache.grails.intellij.plugin.util.version.Version;
 
@@ -77,7 +77,7 @@ public final class GrailsRunConfigurationType implements ConfigurationType {
    */
   public static boolean isRunnable(@NotNull GrailsApplication application) {
     return application.getGrailsVersion().isLessThan(Version.GRAILS_6_0)
-           || Grails9Projects.isGrails9OrLater(application)
+           || Grails10Projects.isGrails10OrLater(application)
            || GrailsCommandExecutor.getGrailsExecutor(application) != null;
   }
 
