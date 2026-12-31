@@ -317,6 +317,34 @@ public class GrailsCustomFoldersListTest extends GrailsTestCase {
     assertEquals(GrailsCustomFoldersList.Status.FOLDER, rows.statusAt(0));
   }
 
+  /**
+   * A listener that reads the rows while an edit is being committed must not re-enter editingStopped:
+   * getRows() stops editing only when no commit is in flight, so the stack cannot overflow. This is
+   * the shape of the real settings page, where the preview calls getRows() on every change.
+   */
+  public void testListenerReadingRowsDuringCommitDoesNotOverflow() {
+    GrailsCustomFoldersList rows = list();
+    rows.addRow("docs");
+
+    List<List<String>> seenDuringCommit = new ArrayList<>();
+    rows.addRowsChangedListener(() -> {
+      // Reading the rows is what the settings page does in its preview; doing it here, during the
+      // commit, is what used to overflow the stack.
+      seenDuringCommit.add(rows.getRows());
+      rows.rawRows();
+    });
+
+    rows.addTypedPath();
+    assertTrue("the new row is opened for editing", rows.isEditing(1));
+    editor(rows).setText("build");
+    seenDuringCommit.clear();
+    rows.stopEditing();
+
+    assertEquals(Arrays.asList("docs", "build"), rows.getRows());
+    assertTrue("the listener must read the committed rows during the commit: " + seenDuringCommit,
+               seenDuringCommit.contains(Arrays.asList("docs", "build")));
+  }
+
   /** Without an application root only an absolute path can be checked. */
   public void testRelativeRowIsUncheckedWithoutAnApplicationRoot() {
     GrailsCustomFoldersList rows = list();

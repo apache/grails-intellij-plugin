@@ -34,6 +34,8 @@ import org.jetbrains.annotations.Nullable;
 
 import javax.swing.JComponent;
 import javax.swing.JSpinner;
+import javax.swing.JTable;
+import javax.swing.JTextField;
 import java.awt.Component;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -287,6 +289,54 @@ public class GrailsCustomFoldersConfigurableUiTest extends GrailsTestCase {
   }
 
   /**
+   * The settings dialog asks {@code isModified()} after every key press. While a row is being
+   * edited that must read as modified without committing the edit — committing would stop editing
+   * and steal the keystrokes still being typed.
+   */
+  public void testIsModifiedWhileARowIsBeingEditedKeepsTheEditOpen() throws ConfigurationException {
+    withGlobalDefaults(() -> {
+      appService().setFolders(Collections.<String>emptyList());
+      projectService().setFolders(Collections.<String>emptyList());
+      GrailsCustomFoldersConfigurable configurable = page();
+      configurable.createComponent();
+      configurable.reset();
+
+      GrailsCustomFoldersList rows = projectRows(configurable);
+      rows.addTypedPath();
+      editorOf(rows).setText("build");
+
+      assertTrue("an edit in progress is a change worth applying", configurable.isModified());
+      assertTrue("isModified() must not commit the edit", rows.isEditing(0));
+      assertEquals("and the typed text stays in the editor", "build", editorOf(rows).getText());
+    });
+  }
+
+  /**
+   * Committing a row edit on the page itself: the cell-updated event reaches the preview, which
+   * reads both lists while the table still reports editing. That read must not re-enter the
+   * commit (the stack overflow this page shipped with), and the preview shows the committed row.
+   */
+  public void testCommittingAProjectRowEditUpdatesThePreview() throws ConfigurationException {
+    withGlobalDefaults(() -> {
+      appService().setFolders(Collections.<String>emptyList());
+      projectService().setFolders(Collections.<String>emptyList());
+      GrailsCustomFoldersConfigurable configurable = page();
+      configurable.createComponent();
+      configurable.reset();
+      assertEquals("nothing is configured yet", "", previewText(configurable));
+
+      GrailsCustomFoldersList rows = projectRows(configurable);
+      rows.addTypedPath();
+      editorOf(rows).setText("build");
+      rows.stopEditing();
+
+      assertFalse("the commit closes the editor", rows.isEditing(0));
+      assertEquals("the committed row reaches the preview", "build", previewText(configurable));
+      assertTrue("and the page reads as modified", configurable.isModified());
+    });
+  }
+
+  /**
    * The project rows are validated against this project's application root, which the light
    * fixture registers: a path resolving inside it survives {@code apply()}. The other branch of
    * that lookup — no application in the project — cannot be built by a light fixture, because
@@ -502,6 +552,14 @@ public class GrailsCustomFoldersConfigurableUiTest extends GrailsTestCase {
     JSpinner found = firstOfType(page.createComponent(), JSpinner.class);
     assertNotNull("the page carries a spinner for the cap", found);
     return found;
+  }
+
+  private static @NotNull JTextField editorOf(@NotNull GrailsCustomFoldersList rows) {
+    JTable table = firstOfType(rows.getComponent(), JTable.class);
+    assertNotNull("the list is a table", table);
+    Component editor = table.getEditorComponent();
+    assertTrue("a row is being edited in a text field: " + editor, editor instanceof JTextField);
+    return (JTextField)editor;
   }
 
   private static int spinnerValue(@NotNull GrailsCustomFoldersConfigurable page) {
