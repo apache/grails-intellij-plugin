@@ -18,7 +18,7 @@ limitations under the License.
 # Community Edition Support
 
 The plugin ships as a single ZIP that loads on IntelliJ IDEA Ultimate with its full feature
-set and on IntelliJ IDEA Community Edition 2026.2+ with the features that do not need an
+set and on IntelliJ IDEA Community Edition 2026.3+ with the features that do not need an
 Ultimate plugin. Since 2025.3 JetBrains publishes one IntelliJ IDEA distribution whose free mode
 is the Community feature set, so "Community Edition" below also means that distribution
 running without an Ultimate subscription. The automated checks use the `ideaIC` artifact;

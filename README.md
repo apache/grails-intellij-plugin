@@ -17,7 +17,7 @@ appear below the test nodes in the order they are listed, this project's first. 
 and the limit can be changed on the same page.
 
 The plugin runs on IntelliJ IDEA Ultimate and, with a reduced feature set, on IntelliJ IDEA
-Community Edition 2026.2+ (see [CE-SUPPORT.md](CE-SUPPORT.md)).
+Community Edition 2026.3+ (see [CE-SUPPORT.md](CE-SUPPORT.md)).
 
 This codebase was originally developed by JetBrains s.r.o. and donated to the Apache
 Software Foundation under a software grant. It was imported from the `grails` directory of
@@ -30,8 +30,8 @@ at commit
 
 To **run** the plugin:
 
-- IntelliJ IDEA **Ultimate** 2026.2.2+ (`sinceBuild` 262.10315.125) for the full feature set, or
-  IntelliJ IDEA **Community Edition** 2026.2+ for the reduced one. The plugin loads on Community:
+- IntelliJ IDEA **Ultimate** 2026.3+ (`sinceBuild` 263.7307.200) for the full feature set, or
+  IntelliJ IDEA **Community Edition** 2026.3+ for the reduced one. The plugin loads on Community:
   every Ultimate-only integration lives in a content module that the platform skips when its
   dependencies are absent, so the main jar compiles against the Community API only. See
   [CE-SUPPORT.md](CE-SUPPORT.md) for exactly which features are missing.

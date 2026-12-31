@@ -19,16 +19,14 @@
 
 package org.apache.grails.intellij.plugin.gradle;
 
-import com.intellij.openapi.externalSystem.model.task.ExternalSystemTaskId;
 import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.openapi.util.text.StringUtil;
 import com.intellij.util.PathUtil;
 import com.intellij.util.containers.ContainerUtil;
 import com.intellij.util.execution.ParametersListUtil;
-import org.gradle.util.GradleVersion;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import org.apache.grails.intellij.lib.grails.rt.GrailsRtMarker;
+import org.jetbrains.plugins.gradle.service.task.GradleTaskExecutionContext;
 import org.jetbrains.plugins.gradle.service.task.GradleTaskManagerExtension;
 import org.jetbrains.plugins.gradle.settings.GradleExecutionSettings;
 
@@ -42,10 +40,7 @@ public class GrailsTaskManagerExtension implements GradleTaskManagerExtension {
   private static final String GRAILS_JVM_OPTIONS_SCRIPT_NAME = "ijGrailsJvmOptionsInit";
 
   @Override
-  public void configureTasks(@NotNull String projectPath,
-                             @NotNull ExternalSystemTaskId id,
-                             @NotNull GradleExecutionSettings settings,
-                             @Nullable GradleVersion gradleVersion) {
+  public void configureTasks(@NotNull GradleExecutionSettings settings, @NotNull GradleTaskExecutionContext context) {
     final String grailsTask = ContainerUtil.find(settings.getTasks(),
                                                  taskName -> taskName != null && StringUtil.startsWith(taskName, GRAILS_TASK_PREFIX));
 

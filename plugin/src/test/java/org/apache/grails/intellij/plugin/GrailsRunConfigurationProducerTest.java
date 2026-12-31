@@ -33,7 +33,9 @@ import com.intellij.execution.actions.ConfigurationFromContext;
 import com.intellij.execution.configurations.RunConfiguration;
 import com.intellij.openapi.actionSystem.ActionPlaces;
 import com.intellij.openapi.actionSystem.CommonDataKeys;
+import com.intellij.openapi.actionSystem.DataContext;
 import com.intellij.openapi.actionSystem.PlatformCoreDataKeys;
+import com.intellij.openapi.actionSystem.impl.SimpleDataContext;
 import com.intellij.openapi.module.Module;
 import com.intellij.openapi.module.ModuleUtilCore;
 import com.intellij.openapi.roots.ContentEntry;
@@ -44,7 +46,6 @@ import com.intellij.psi.PsiJavaFile;
 import com.intellij.psi.PsiMethod;
 import com.intellij.psi.SmartPointersKt;
 import com.intellij.psi.SmartPsiElementPointer;
-import com.intellij.testFramework.MapDataContext;
 import com.intellij.testFramework.PsiTestUtil;
 import com.intellij.util.containers.ContainerUtil;
 import junit.framework.TestCase;
@@ -73,11 +74,11 @@ public class GrailsRunConfigurationProducerTest extends GrailsTestCase {
       SmartPsiElementPointer pointer = SmartPointersKt.createSmartPointer(element);
       MvcModuleStructureSynchronizer.forceUpdateProject(getProject());
 
-      MapDataContext dataContext = new MapDataContext();
-
-      dataContext.put(CommonDataKeys.PROJECT, getProject());
-      dataContext.put(PlatformCoreDataKeys.MODULE, ModuleUtilCore.findModuleForPsiElement(pointer.getElement()));
-      dataContext.put(Location.DATA_KEY, PsiLocation.fromPsiElement(pointer.getElement()));
+      DataContext dataContext = SimpleDataContext.builder()
+        .add(CommonDataKeys.PROJECT, getProject())
+        .add(PlatformCoreDataKeys.MODULE, ModuleUtilCore.findModuleForPsiElement(pointer.getElement()))
+        .add(Location.DATA_KEY, PsiLocation.fromPsiElement(pointer.getElement()))
+        .build();
 
 
       ConfigurationContext cc = ConfigurationContext.getFromContext(dataContext, ActionPlaces.UNKNOWN);

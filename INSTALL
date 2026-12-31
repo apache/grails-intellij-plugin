@@ -9,7 +9,7 @@ Requirements
 ------------
 To run the plugin:
 
-        IntelliJ IDEA Ultimate 2026.2 or newer. The plugin depends on
+        IntelliJ IDEA Ultimate 2026.3 or newer. The plugin depends on
         Ultimate-only functionality and will not load in IDEA Community.
 
 To build the plugin:

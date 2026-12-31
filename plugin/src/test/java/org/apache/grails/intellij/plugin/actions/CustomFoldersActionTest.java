@@ -24,13 +24,14 @@ import com.intellij.ide.util.treeView.AbstractTreeNode;
 import com.intellij.icons.AllIcons;
 import com.intellij.openapi.actionSystem.ActionManager;
 import com.intellij.openapi.actionSystem.ActionPlaces;
+import com.intellij.openapi.actionSystem.ActionUiKind;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.CommonDataKeys;
-import com.intellij.openapi.actionSystem.DataContext;
 import com.intellij.openapi.actionSystem.DataKey;
 import com.intellij.openapi.actionSystem.PlatformCoreDataKeys;
 import com.intellij.openapi.actionSystem.Presentation;
+import com.intellij.openapi.actionSystem.impl.SimpleDataContext;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.UserDataHolderBase;
@@ -53,7 +54,6 @@ import org.apache.grails.intellij.plugin.structure.GrailsApplication;
 import org.apache.grails.intellij.plugin.structure.GrailsApplicationManager;
 import org.apache.grails.intellij.plugin.util.version.Version;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import javax.swing.Icon;
 import java.io.File;
@@ -770,19 +770,14 @@ public class CustomFoldersActionTest extends GrailsTestCase {
   }
 
   private static AnActionEvent event(Map<DataKey<?>, Object> data) {
-    DataContext context = new DataContext() {
-      @Override
-      public @Nullable Object getData(@NotNull String dataId) {
-        return null;
-      }
+    SimpleDataContext.Builder context = SimpleDataContext.builder();
+    data.forEach((key, value) -> add(context, key, value));
+    return AnActionEvent.createEvent(context.build(), new Presentation(), ActionPlaces.UNKNOWN, ActionUiKind.NONE, null);
+  }
 
-      @Override
-      @SuppressWarnings("unchecked")
-      public <T> T getData(@NotNull DataKey<T> key) {
-        return (T)data.get(key);
-      }
-    };
-    return new AnActionEvent(null, context, ActionPlaces.UNKNOWN, new Presentation(), ActionManager.getInstance(), 0);
+  @SuppressWarnings("unchecked")
+  private static <T> void add(SimpleDataContext.Builder context, DataKey<T> key, Object value) {
+    context.add(key, (T)value);
   }
 
   /**

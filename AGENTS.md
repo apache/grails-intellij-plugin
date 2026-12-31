@@ -119,7 +119,7 @@ limitations under the License.
 
 | Component | Version |
 |-----------|---------|
-| IntelliJ Platform | 2026.2.2 Ultimate (`sinceBuild` 262.10315.125) |
+| IntelliJ Platform | 2026.3.2 Ultimate (`sinceBuild` 263.7307.200, the first 2026.3 release) |
 | JDK (build) | 25 (pinned in `.sdkmanrc`) |
 | JDK (`grails-rt`, `grails-compiler-patch`, `jps-plugin`) | targets Java 8/11 |
 | Gradle | 9.8.0 (wrapper) |
@@ -243,7 +243,12 @@ files under it, so *Reveal in Project View* dead-ended.
 - Bundled-plugin dependencies are sensitive to platform version splits — e.g.
   `com.intellij.javaee.el` is no longer transitive and `com.intellij.gradle` was split
   out of `org.jetbrains.plugins.gradle` in 2026.2. The JSP implementation (`com.intellij.jsp`)
-  is a pinned Marketplace dependency rather than a bundled plugin in 2026.2.2.
+  is a pinned Marketplace dependency rather than a bundled plugin since 2026.2, and its version
+  is tied to the platform build, so it moves with `platformVersion`. The Graph API behind the
+  domain-class diagram (`intellij.platform.graph` and `.graph.impl`) left the default compile
+  classpath in 2026.3 and is declared as `bundledModule`s. The platform's own JSON API is
+  Jackson 3 (`tools.jackson`) since 2026.3; Jackson 2 is still bundled but no longer on the compile
+  classpath.
   When bumping `platformVersion`,
   expect to adjust the `bundledPlugin(...)` list in `plugin/build.gradle` (and in the
   `pluginModules/*/build.gradle` that declares the affected plugin).
