@@ -189,7 +189,7 @@ public abstract class NewGrailsXXXAction extends AnAction implements DumbAware {
         return;
       }
       // FileEditorManager.openFile(VirtualFile, boolean) is deprecated as of 2026.3 and its replacement is
-      // experimental and absent from 2026.2; navigating through a descriptor is stable API in both.
+      // experimental; navigating through a descriptor is stable API.
       new OpenFileDescriptor(application.getProject(), files.get(0)).navigate(true);
     });
   }

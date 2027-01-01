@@ -23,7 +23,7 @@ plugins {
 dependencies {
     intellijPlatform {
         // the JSP file types this module contributes live only in the Marketplace plugin
-        plugin 'com.intellij.jsp:262.10315.69'
+        plugin 'com.intellij.jsp:263.9005.22'
         bundledModule 'intellij.jsp' // com.intellij.psi.jsp.JspFile, bundled with the Java plugin
         bundledPlugin 'org.intellij.groovy' // GroovyFileType, already a dependency of the main plugin
     }

@@ -19,8 +19,6 @@
 
 package org.apache.grails.intellij.plugin.feature.forge
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.intellij.ide.starters.local.StarterModuleBuilder
 import com.intellij.ide.starters.remote.SERVER_APPLICATION_TYPES
 import com.intellij.ide.starters.remote.SERVER_LANGUAGE_LEVELS_KEY
@@ -49,9 +47,9 @@ import com.intellij.ui.dsl.builder.BottomGap
 import com.intellij.ui.dsl.builder.Panel
 import com.intellij.util.Url
 import com.intellij.util.Urls
-import com.intellij.util.io.HttpRequests
 import org.apache.grails.intellij.plugin.GrailsBundle
 import org.apache.grails.intellij.plugin.GroovyMvcIcons
+import tools.jackson.databind.JsonNode
 import java.io.File
 import java.io.IOException
 import java.util.function.Supplier
@@ -110,57 +108,36 @@ internal class GrailsForgeModuleBuilder : WebStarterModuleBuilder() {
 
   override fun getFilePathsToOpen(): List<String> = listOf("README.md")
 
-  /**
-   * Fetches and parses a Grails Forge JSON document with the Jackson 2 [ObjectMapper] that every
-   * supported IDE build bundles. The platform's [WebStarterModuleBuilder.loadJsonData] is
-   * deliberately not used: IntelliJ 2026.3 changed its return type to the Jackson 3 `JsonNode`, so
-   * a call compiled against 2026.2 does not link there, and one compiled against 2026.3 would not
-   * link on 2026.2. Doing the request here keeps one plugin build valid for both.
-   */
-  private fun loadForgeJson(url: String): JsonNode {
-    return HttpRequests.request(url)
-      .productNameAsUserAgent()
-      .accept("application/json")
-      .connect { request ->
-        val reader = try {
-          request.reader
-        }
-        catch (e: IOException) {
-          throw IOException(HttpRequests.createErrorMessage(e, request, false), e)
-        }
-        val node = try {
-          FORGE_JSON.readTree(reader)
-        }
-        catch (e: IOException) {
-          throw IOException("Error parsing the JSON response from $url", e)
-        }
-        node ?: throw IOException("Error parsing the JSON response from $url: empty document")
-      }
-  }
-
   override fun loadServerOptions(serverUrl: String): WebStarterServerOptions {
-    val json = loadForgeJson(serverUrl.removeSuffix("/") + "/select-options")
-
-    return handleOptionsJson(serverUrl, json)
+    return readServerOptions(serverUrl) { url -> loadJsonData(url) }
   }
 
-  private fun handleOptionsJson(serverUrl: String, optionsJson: JsonNode): WebStarterServerOptions {
+  /**
+   * Builds the wizard's options from the three Grails Forge documents (`select-options`, one
+   * `features` list per application type, and `versions`), each fetched through [loadJson]. The
+   * loader is a parameter so the reading can be exercised without a server; the wizard passes the
+   * platform's [loadJsonData], which is why the nodes are Jackson 3 ones.
+   */
+  internal fun readServerOptions(serverUrl: String, loadJson: (String) -> JsonNode): WebStarterServerOptions {
+    val baseUrl = serverUrl.removeSuffix("/")
+    val optionsJson = loadJson("$baseUrl/select-options")
     val typesNode = optionsJson.get("type")?.get("options") ?: throw IOException("Unable to read application types")
 
-    val types = typesNode.map {
-      val typeObject = it
-      val id = typeObject.get("name").asText()
-      val title = typeObject.get("title").asText()
+    // values(), not map: Jackson 3 gives JsonNode a map(Function) member that would win over
+    // Kotlin's Iterable.map and apply the lambda to the array node itself.
+    val types = typesNode.values().map { typeObject ->
+      val id = typeObject.get("name").asString()
+      val title = typeObject.get("title").asString()
       StarterAppType(id, title)
     }
 
     val descriptionLinkPattern = Pattern.compile(" \\((http[s]?://[^\\s]+)\\)")
     val dependencyCategories = types.flatMap {
-      loadFeatures(serverUrl, it.id, descriptionLinkPattern)
+      readFeatures(it.id, loadJson("$baseUrl/application-types/${it.id}/features"), descriptionLinkPattern)
     }
 
-    val versionsJson = loadForgeJson(serverUrl.removeSuffix("/") + "/versions")
-    val version = versionsJson.get("versions")?.get("grails.version")?.asText()
+    val versionsJson = loadJson("$baseUrl/versions")
+    val version = versionsJson.get("versions")?.get("grails.version")?.asString()
                   ?: throw IOException("Unable to read Grails version")
 
     val options = WebStarterServerOptions(listOf(WebStarterFrameworkVersion(version, version, true)), dependencyCategories)
@@ -169,14 +146,14 @@ internal class GrailsForgeModuleBuilder : WebStarterModuleBuilder() {
     val jdkConfigObject = optionsJson.get("jdkVersion")
     val jdkNodes = jdkConfigObject?.get("options")
     if (jdkNodes != null) {
-      val languageLevels = jdkNodes.map { jdkObject ->
-        val id = jdkObject.get("name").asText()
-        val title = jdkObject.get("label").asText()
+      val languageLevels = jdkNodes.values().map { jdkObject ->
+        val id = jdkObject.get("name").asString()
+        val title = jdkObject.get("label").asString()
         StarterLanguageLevel(id, title, id.removePrefix("JDK_"))
       }
       options.putUserData(SERVER_LANGUAGE_LEVELS_KEY, languageLevels)
 
-      val defaultOptionName = jdkConfigObject.get("defaultOption")?.get("name")?.asText()
+      val defaultOptionName = jdkConfigObject.get("defaultOption")?.get("name")?.asString()
       if (defaultOptionName != null) {
         val defaultLanguageLevel = languageLevels.find { it.id == defaultOptionName }
         options.putUserData(SERVER_LANGUAGE_LEVEL_KEY, defaultLanguageLevel)
@@ -186,21 +163,20 @@ internal class GrailsForgeModuleBuilder : WebStarterModuleBuilder() {
     return options
   }
 
-  private fun loadFeatures(serverUrl: String,
-                           appTypeId: String,
+  private fun readFeatures(appTypeId: String,
+                           featuresRoot: JsonNode,
                            descriptionLinkPattern: Pattern): Collection<WebStarterDependencyCategory> {
-    val featuresRoot = loadForgeJson(serverUrl.removeSuffix("/") + "/application-types/${appTypeId}/features")
     val categories = mutableMapOf<String, GrailsFeatureCategory>()
 
     for (featureElement in featuresRoot.get("features")) {
-      val categoryName = featureElement.get("category").asText()
+      val categoryName = featureElement.get("category").asString()
       val category = categories.getOrPut(categoryName) {
         GrailsFeatureCategory(appTypeId, categoryName)
       }
 
-      val id = featureElement.get("name").asText()
-      val title = featureElement.get("title").asText()
-      var description = featureElement.get("description").asText()
+      val id = featureElement.get("name").asString()
+      val title = featureElement.get("title").asString()
+      var description = featureElement.get("description").asString()
 
       val matcher = descriptionLinkPattern.matcher(description)
       val links: List<LibraryLink> = if (matcher.find()) {
@@ -331,9 +307,5 @@ internal class GrailsForgeModuleBuilder : WebStarterModuleBuilder() {
     HIBERNATE("HIBERNATE", "Hibernate"),
     MONGODB("MONGODB", "MongoDB"),
     NEO4J("NEO4J", "Neo4j")
-  }
-
-  companion object {
-    private val FORGE_JSON = ObjectMapper()
   }
 }

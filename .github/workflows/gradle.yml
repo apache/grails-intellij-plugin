@@ -126,7 +126,7 @@ jobs:
           path: plugin/build/reports/pluginVerifier
   test-ce:
     name: 'Community Edition Tests'
-    # Every pull request and push, and nightly: needs the IdeaIC 2026.2 distribution (~1GB).
+    # Every pull request and push, and nightly: needs the IdeaIC 2026.3 distribution (~1GB).
     # -PplatformEdition=IC runs the Community-safe test set on that sandbox and points Plugin
     # Verifier at IC, which is what proves the ZIP loads there and that the main jar reaches for
     # no Ultimate class - neither the Ultimate test suite nor the Ultimate verifier catches that.

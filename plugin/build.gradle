@@ -43,6 +43,12 @@ dependencies {
         // behind class-presence guards (GrailsIntegrationUtil) and <depends optional="true">.
         bundledPlugin 'JavaScript'
         bundledPlugin 'com.intellij.css'
+        // The Graph API behind the domain-class diagram (perspectives/*): product modules of the
+        // Ultimate platform that 2026.3 no longer puts on the default compile classpath. The impl
+        // module is needed for GraphStructureViewBuilderSetup alone. The editor provider refuses
+        // to open on Community Edition, where neither module exists.
+        bundledModule 'intellij.platform.graph'
+        bundledModule 'intellij.platform.graph.impl'
 
         // plugin modules. project(path:) is required: a bare project(':x') resolves through the
         // owner chain to Project.project(String) and returns a Project, not a Dependency.
@@ -69,7 +75,7 @@ dependencies {
         testBundledPlugin 'HtmlTools'
         testBundledPlugin 'org.jetbrains.idea.maven'
         testBundledPlugin 'com.intellij.copyright' // GspCopyrightUpdaterTest
-        testPlugin 'com.intellij.jsp:262.10315.69' // TLD metadata for GspHtmlAttributesTest
+        testPlugin 'com.intellij.jsp:263.9005.22' // TLD metadata for GspHtmlAttributesTest
 
         // .INSTANCE because these are Kotlin objects; see testFramework/build.gradle
         testFramework TestFrameworkType.Plugin.ExternalSystem.INSTANCE

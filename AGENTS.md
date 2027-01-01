@@ -119,7 +119,7 @@ limitations under the License.
 
 | Component | Version |
 |-----------|---------|
-| IntelliJ Platform | 2026.2.2 Ultimate (`sinceBuild` 262.10315.125) |
+| IntelliJ Platform | 2026.3.2 Ultimate (`sinceBuild` 263.7307.200, the first 2026.3 release) |
 | JDK (build) | 25 (pinned in `.sdkmanrc`) |
 | JDK (`grails-rt`, `grails-compiler-patch`, `jps-plugin`) | targets Java 8/11 |
 | Gradle | 9.8.0 (wrapper) |
@@ -137,7 +137,7 @@ is a pure aggregator — it owns only RAT and coverage aggregation, no sources.
 | Path | Gradle project | Description |
 |------|----------------|-------------|
 | `plugin/` | `:plugin` | Main plugin: GSP language, Grails project support, run configs. Compiles against the Community Edition API only. |
-| `pluginModules/{copyright,coverage,database,hibernate,i18n,javaee,jsp,langInjection,maven,spring}/` | `:pluginModules-*` | Optional IntelliJ content modules (`pluginModule` deps). `spring`, `javaee`, `database` and `hibernate` hold the Ultimate-only integrations and are skipped on Community Edition |
+| `pluginModules/{copyright,coverage,database,hibernate,i18n,javaee,jsp,langInjection,maven,spring}/` | `:pluginModules-*` | Optional IntelliJ content modules (`pluginModule` deps). `spring`, `javaee`, `database` and `hibernate` hold the Ultimate-only integrations and are skipped on Community Edition; so is `jsp` since 2026.3, when the Marketplace JSP plugin stopped loading there |
 | `libs/gradle-tooling/` | `:libs-gradle-tooling` | Gradle tooling API model builders |
 | `libs/grails-rt/` | `:libs-grails-rt` | Runtime injected into user apps (Java 8) |
 | `libs/testFramework/` | `:libs-testFramework` | Shared test infrastructure (`GrailsTestCase`, `GroovyProjectDescriptors`, `TestLibrary`) |
@@ -243,7 +243,18 @@ files under it, so *Reveal in Project View* dead-ended.
 - Bundled-plugin dependencies are sensitive to platform version splits — e.g.
   `com.intellij.javaee.el` is no longer transitive and `com.intellij.gradle` was split
   out of `org.jetbrains.plugins.gradle` in 2026.2. The JSP implementation (`com.intellij.jsp`)
-  is a pinned Marketplace dependency rather than a bundled plugin in 2026.2.2.
+  is a pinned Marketplace dependency rather than a bundled plugin since 2026.2, and its version
+  is tied to the platform build, so it moves with `platformVersion`. Since 2026.3 it loads on
+  Ultimate only: its `intellij.javaee.jsp.shared` module became required and depends on
+  `com.intellij.javaee.el`, which Community Edition does not ship, so the `jsp` content module is
+  skipped there and the two tests of that module in `GrailsViewFileTypeProviderTest` are
+  `UltimateOnlyTest`s. The JSP file types live in that same `intellij.javaee.jsp.shared` module,
+  which the `jsp` descriptor therefore names next to the plugin id; the second of those tests fails
+  when a platform bump moves them. The Graph API behind the
+  domain-class diagram (`intellij.platform.graph` and `.graph.impl`) left the default compile
+  classpath in 2026.3 and is declared as `bundledModule`s. The platform's own JSON API is
+  Jackson 3 (`tools.jackson`) since 2026.3; Jackson 2 is still bundled but no longer on the compile
+  classpath.
   When bumping `platformVersion`,
   expect to adjust the `bundledPlugin(...)` list in `plugin/build.gradle` (and in the
   `pluginModules/*/build.gradle` that declares the affected plugin).

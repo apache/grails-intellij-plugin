@@ -33,10 +33,13 @@ public class GspTagDocumentationTest extends GrailsTestCase {
   protected void setUp() throws Exception {
     super.setUp();
 
+    // The attribute is not called "val": Groovy's lexer treats that as a keyword since 2026.3, and
+    // the Groovy plugin resolves a named-argument label through its providers only when the label
+    // is an identifier or a string, so testGroovyDoc would find no documentation for it.
     addTaglib("""
                 class MyTagLib {
                   /**
-                   * @attr val The doc text.
+                   * @attr value The doc text.
                    */
                   def xxx = {
                 
@@ -46,7 +49,7 @@ public class GspTagDocumentationTest extends GrailsTestCase {
   }
 
   public void testGspDoc() {
-    configureByView("a.gsp", "<g:xxx va<caret>l='1'/>");
+    configureByView("a.gsp", "<g:xxx val<caret>ue='1'/>");
 
     assertEquals("The doc text.", getJavadoc());
   }
@@ -55,7 +58,7 @@ public class GspTagDocumentationTest extends GrailsTestCase {
     configureByController("""
                             class CccController {
                               def foo = {
-                                xxx(val<caret>: 1)
+                                xxx(value<caret>: 1)
                               }
                             }
                             """);
