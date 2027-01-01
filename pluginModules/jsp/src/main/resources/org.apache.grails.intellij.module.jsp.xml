@@ -19,10 +19,18 @@
 <idea-plugin>
 
   <!-- com.intellij.jsp is a Marketplace plugin since 2026.2, so this module loads only where the
-       user installed it. Everything the main plugin itself needs comes from the intellij.jsp and
-       intellij.jsp.spi modules the Java plugin bundles. -->
+       user installed it. Since 2026.3 that means Ultimate only: the plugin's
+       intellij.javaee.jsp.shared module became a required one and depends on the Expression
+       Language plugin (com.intellij.javaee.el), which Community Edition does not ship, so the
+       platform refuses the whole JSP plugin there. Everything the main plugin itself needs comes
+       from the intellij.jsp and intellij.jsp.spi modules the Java plugin bundles. -->
   <dependencies>
     <plugin id="com.intellij.jsp"/>
+    <!-- NewJspFileType and JspxFileType (JspViewFileTypeProvider) live in this content module of
+         the JSP plugin, and the plugin id above puts only that plugin's main module on the class
+         loader. JspFile (JspPageReferenceSearcher) is in intellij.jsp, which the main plugin
+         already depends on. -->
+    <module name="intellij.javaee.jsp.shared"/>
   </dependencies>
 
   <extensions defaultExtensionNs="org">

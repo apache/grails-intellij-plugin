@@ -40,15 +40,28 @@ release.
   | `javaee` | `com.intellij.javaee`, `com.intellij.javaee.web`, module `intellij.javaee.web` | Web facet auto-configuration for Grails modules |
   | `database` | `com.intellij.database`, module `intellij.database` | Data-source detection from `DataSource.groovy` |
   | `hibernate` | `com.intellij.hibernate`, `com.intellij.persistence`, `com.intellij.javaee.jpa` | GORM entities as a persistence unit, HQL injection and resolution |
-  | `jsp` | `com.intellij.jsp` (Marketplace) | JSP view file type and page reference search |
+  | `jsp` | `com.intellij.jsp` (Marketplace; loads on Ultimate only since 2026.3, see below), module `intellij.javaee.jsp.shared` | JSP view file type and page reference search |
   | `maven`, `coverage`, `copyright`, `i18n`, `langInjection` | bundled in both editions | Maven import, coverage, copyright, i18n and language injection |
 
   A plugin-id dependency exposes only that plugin's *main* module to the class loader. The
   Ultimate plugins keep their classes in content modules (`WebFacet` in `intellij.javaee.web`,
-  the Spring API in `intellij.spring`, `DataSourceDetector` in `intellij.database`), so a module
-  descriptor must name those modules explicitly. The Ultimate test suite runs on a flat
+  the Spring API in `intellij.spring`, `DataSourceDetector` in `intellij.database`, the JSP file
+  types in `intellij.javaee.jsp.shared`), so a module descriptor must name those modules
+  explicitly. The Ultimate test suite runs on a flat
   classpath and Plugin Verifier follows content-module dependencies, so neither notices a
-  missing module dependency; the Community verifier run and `runIde` do.
+  missing module dependency; the Community verifier run and `runIde` do. The `jsp` module, which
+  the Community run skips, has a test of its own for this:
+  `GrailsViewFileTypeProviderTest.testJspModuleDeclaresTheModulesItsViewFileTypesComeFrom` compares
+  the jar each JSP file type class is loaded from with the modules the descriptor declares.
+
+  The `jsp` module is not tied to an Ultimate plugin by name, but it is Ultimate-only in practice
+  since 2026.3. That release made the JSP plugin's `intellij.javaee.jsp.shared` module a required
+  one, and it depends on the Expression Language plugin (`com.intellij.javaee.el`) and on
+  `intellij.javaee.platform`, neither of which the `ideaIC` distribution contains. The platform then refuses
+  the whole JSP plugin (`idea.log`: *cannot be loaded: module intellij.javaee.jsp.shared depends on
+  plugin com.intellij.javaee.el which is absent*) and skips this module with it. Up to 2026.2 every
+  content module of the JSP plugin was optional, so the plugin itself still loaded on Community
+  Edition.
 - JavaScript, CSS and Expression Language support stay in the main jar behind class-presence
   guards (`GrailsIntegrationUtil`) and `<depends optional="true">` entries, because they are
   woven into the GSP formatter, PSI and syntax highlighter. Those guarded references are the
@@ -85,7 +98,7 @@ release.
 | JavaScript completion, resolution and formatting inside GSP | JavaScript plugin | Falls back to plain text |
 | CSS completion in `<style>` and `style="…"` | CSS plugin | Not injected |
 | `${ }` delimiter colouring from the EL colour scheme | Expression Language plugin | Delimiters unstyled |
-| JSP tag validation and TLD taglib completion | JSP plugin (Marketplace) | Module skipped |
+| JSP tag validation and TLD taglib completion, JSP view file types, JSP page reference search | JSP plugin (Marketplace), which needs the Expression Language plugin since 2026.3 | Module skipped |
 | Domain class diagram | Graph API (Ultimate platform) | Editor does not open |
 | Legacy Grails 2 `web-app` node icon | Java EE icons | Platform folder icon |
 
